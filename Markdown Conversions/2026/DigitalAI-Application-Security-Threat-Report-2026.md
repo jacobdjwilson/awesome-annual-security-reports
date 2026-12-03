@@ -1110,4 +1110,4 @@ transform to AI-first without disruption. Today, 53% of the Fortune 100 trust Di
 Additional information about Digital.ai can be found at digital.ai and on LinkedIn, YouTube, and X.
 Digital.ai • 2026 App Security Threat Report 23
 
-<!-- CONVERSION_METADATA: {"source": "https://github.com/jacobdjwilson/awesome-annual-security-reports", "date": "2026-12-02", "model": "unknown"} -->
+<!-- CONVERSION_METADATA: {"source": "https://github.com/jacobdjwilson/awesome-annual-security-reports", "date": "2026-12-03", "model": "unknown"} -->
