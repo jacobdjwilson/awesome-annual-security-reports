@@ -351,4 +351,4 @@ security products.
 ﻿As long as hackers keep hacking, Huntress keeps hunting. Join the hunt at
 www.huntress.com and follow us on X, Instagram, Facebook, and LinkedIn. See it in action →
 
-<!-- CONVERSION_METADATA: {"source": "https://github.com/jacobdjwilson/awesome-annual-security-reports", "date": "2026-12-01", "model": "unknown"} -->
+<!-- CONVERSION_METADATA: {"source": "https://github.com/jacobdjwilson/awesome-annual-security-reports", "date": "2026-12-02", "model": "unknown"} -->
