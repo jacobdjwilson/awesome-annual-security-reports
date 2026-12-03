@@ -586,4 +586,4 @@ indicators of industry-wide patterns, not precise measurements of individual org
 
 Learn more at: www.thepurplebook.club
 
-<!-- CONVERSION_METADATA: {"source": "https://github.com/jacobdjwilson/awesome-annual-security-reports", "date": "2026-12-02", "model": "unknown"} -->
+<!-- CONVERSION_METADATA: {"source": "https://github.com/jacobdjwilson/awesome-annual-security-reports", "date": "2026-12-03", "model": "unknown"} -->
