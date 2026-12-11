@@ -1011,4 +1011,4 @@ E: clients@kuppingercole.com.
 
 KUPPINGERCOLE.COM
 
-<!-- CONVERSION_METADATA: {"source": "https://github.com/jacobdjwilson/awesome-annual-security-reports", "date": "2026-12-03", "model": "unknown"} -->
+<!-- CONVERSION_METADATA: {"source": "https://github.com/jacobdjwilson/awesome-annual-security-reports", "date": "2026-12-11", "model": "unknown"} -->
