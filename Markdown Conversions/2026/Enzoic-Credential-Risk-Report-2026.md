@@ -917,4 +917,4 @@ environments. Enzoic is a profitable, privately held company in  Boulder, Colora
 
 Email us at info@enzoic.com or visit enzoic.com
 
-<!-- CONVERSION_METADATA: {"source": "https://github.com/jacobdjwilson/awesome-annual-security-reports", "date": "2026-12-02", "model": "unknown"} -->
+<!-- CONVERSION_METADATA: {"source": "https://github.com/jacobdjwilson/awesome-annual-security-reports", "date": "2026-12-03", "model": "unknown"} -->
