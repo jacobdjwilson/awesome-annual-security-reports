@@ -2,12 +2,12 @@
   "schema_version": "2.0",
   "last_updated": "2026-11-23T23:47:42.092734Z",
   "last_learner_run": "2026-11-23T23:47:42.092734Z",
-  "total_feedback_events": 27,
+  "total_feedback_events": 29,
   "outcome_counts": {
     "true_positive": 4,
-    "false_positive": 11,
+    "false_positive": 12,
     "duplicate": 6,
-    "mismatch": 6
+    "mismatch": 7
   },
   "triage_log": [],
   "url_fingerprints": {
@@ -322,6 +322,26 @@
       "org": "CISA",
       "url": "https://www.ic3.gov/CSA/2026/260407.pdf",
       "outcome": "mismatch",
+      "reason": "Triaged via issue checkbox",
+      "author": "jacobdjwilson"
+    },
+    {
+      "timestamp": "2026-12-03T04:09:55.323209Z",
+      "issue_number": 1972,
+      "issue_title": "[Report Discovery] TrendMicro 2026 \u2014 Cloud Report",
+      "org": "TrendMicro",
+      "url": "https://www.trendmicro.com/en/research/24/h/earth-baku-latest-campaign.html",
+      "outcome": "mismatch",
+      "reason": "Triaged via issue checkbox",
+      "author": "jacobdjwilson"
+    },
+    {
+      "timestamp": "2026-12-12T04:04:01.306186Z",
+      "issue_number": 1971,
+      "issue_title": "[Report Discovery] UnitedStatesAirForce 2026 \u2014 Science and Technology Vision",
+      "org": "UnitedStatesAirForce",
+      "url": "https://hal.science/hal-05475210v1/file/MedIAdata_Bengalore_20260122_v04.pdf",
+      "outcome": "false_positive",
       "reason": "Triaged via issue checkbox",
       "author": "jacobdjwilson"
     }
