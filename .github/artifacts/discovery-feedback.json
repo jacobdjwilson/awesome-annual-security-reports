@@ -2,9 +2,9 @@
   "schema_version": "2.0",
   "last_updated": "2026-11-23T23:47:42.092734Z",
   "last_learner_run": "2026-11-23T23:47:42.092734Z",
-  "total_feedback_events": 29,
+  "total_feedback_events": 30,
   "outcome_counts": {
-    "true_positive": 4,
+    "true_positive": 5,
     "false_positive": 12,
     "duplicate": 6,
     "mismatch": 7
@@ -342,6 +342,16 @@
       "org": "UnitedStatesAirForce",
       "url": "https://hal.science/hal-05475210v1/file/MedIAdata_Bengalore_20260122_v04.pdf",
       "outcome": "false_positive",
+      "reason": "Triaged via issue checkbox",
+      "author": "jacobdjwilson"
+    },
+    {
+      "timestamp": "2026-12-12T04:10:51.881605Z",
+      "issue_number": 1960,
+      "issue_title": "[Report Discovery] Hughes 2026 \u2014 Secure Network Access Report",
+      "org": "Hughes",
+      "url": "https://www.hughes.com/wp-content/uploads/2026/02/Understanding-SASE-A-Strategic-Guide-for-IT-Leaders.pdf",
+      "outcome": "true_positive",
       "reason": "Triaged via issue checkbox",
       "author": "jacobdjwilson"
     }
