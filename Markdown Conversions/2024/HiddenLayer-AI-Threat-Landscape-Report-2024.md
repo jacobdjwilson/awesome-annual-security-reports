@@ -1,76 +1,63 @@
-# AI Threat Landscape Report 2024
+# AI Threat Landscape Report 2024: Understanding the Evolving Cybersecurity Environment
+
+**Organization:** HiddenLayer  
+**Year:** 2024
+
+![Cover page graphic for HiddenLayer AI Threat Landscape Report 2024: Understanding the Evolving Cybersecurity Environment]
 
 ## Table of Contents
-- [Foreword](#foreword)
-- [Survey Insights at a Glance](#survey-insights-at-a-glance)
-  - [Pervasive Use of AI](#pervasive-use-of-ai)
-  - [Challenges in Securing AI](#challenges-in-securing-ai)
-  - [Budgets and Priorities](#budgets-and-priorities)
-  - [Sources of AI Breaches](#sources-of-ai-breaches)
-  - [Security Breaches Looming](#security-breaches-looming)
-  - [Security Measures](#security-measures)
-  - [Collaboration and Concerns](#collaboration-and-concerns)
-  - [Future Planning](#future-planning)
-  - [Seeking Technological Solutions](#seeking-technological-solutions)
-- [Adversarial AI Over Time](#adversarial-ai-over-time)
-  - [Selected Offensive Milestones](#selected-offensive-milestones)
-  - [Selected Defensive Milestones](#selected-defensive-milestones)
-  - [AI Milestones](#ai-milestones)
-- [Part 1: Risks Related to the Use of AI](#part-1-risks-related-to-the-use-of-ai)
-  - [Harmful Content Creation](#harmful-content-creation)
-  - [Deepfakes](#deepfakes)
-  - [Data Privacy and Leakage](#data-privacy-and-leakage)
-  - [Copyright Violation](#copyright-violation)
-  - [Accuracy and Bias Issues](#accuracy-and-bias-issues)
-  - [Other Ethical & Societal Issues](#other-ethical--societal-issues)
-- [Part 2: Risks Faced by AI-based Systems](#part-2-risks-faced-by-ai-based-systems)
-  - [Adversarial Machine Learning Attacks](#adversarial-machine-learning-attacks)
-    - [Data Poisoning](#data-poisoning)
-    - [Data Poisoning in the Wild](#data-poisoning-in-the-wild)
-    - [Data Poisoning in Academic Research](#data-poisoning-in-academic-research)
-    - [Model Evasion](#model-evasion)
-    - [Model Evasion in the Wild](#model-evasion-in-the-wild)
-    - [Model Evasion in Academic Research](#model-evasion-in-academic-research)
-    - [Model Theft](#model-theft)
-    - [Model Theft in the Wild](#model-theft-in-the-wild)
-  - [Attacks Speciﬁc to Generative AI](#attacks-speciﬁc-to-generative-ai)
-    - [Prompt Injection](#prompt-injection)
-    - [Indirect Prompt Injection](#indirect-prompt-injection)
-    - [Code Injection](#code-injection)
-  - [Supply Chain Attacks](#supply-chain-attacks)
-    - [Malicious Models](#malicious-models)
-    - [Model Backdoors](#model-backdoors)
-    - [Security of Public Model Repositories](#security-of-public-model-repositories)
-    - [Malevolent Third-party Contractors](#malevolent-third-party-contractors)
-    - [Vulnerabilities in ML Tooling](#vulnerabilities-in-ml-tooling)
-    - [Data Poisoning in Supply Chain Attacks](#data-poisoning-in-supply-chain-attacks)
-  - [Threat Actors and Attack Vectors](#threat-actors-and-attack-vectors)
-- [Part 3: Advancements in Security for AI](#part-3-advancements-in-security-for-ai)
-  - [Offensive Security Tooling for AI](#offensive-security-tooling-for-ai)
+
+- [Foreword](#foreword) (02)
+- [Survey Insights at a Glance](#survey-insights-at-a-glance) (03)
+- [Adversarial AI Over Time](#adversarial-ai-over-time) (06)
+- [Part 1: Risks Related to the Use of AI](#part-1-risks-related-to-the-use-of-ai) (08)
+  - [Harmful Content Creation](#harmful-content-creation) (09)
+  - [Deepfakes](#deepfakes) (09)
+  - [Data Privacy and Leakage](#data-privacy-and-leakage) (10)
+  - [Copyright Violation](#copyright-violation) (10)
+  - [Accuracy and Bias Issues](#accuracy-and-bias-issues) (11)
+  - [Other Ethical & Societal Issues](#other-ethical--societal-issues) (12)
+- [Part 2: Risks Faced by AI-based Systems](#part-2-risks-faced-by-ai-based-systems) (13)
+  - [Adversarial Machine Learning Attacks](#adversarial-machine-learning-attacks) (13)
+  - [Attacks Specific to Generative AI](#attacks-specific-to-generative-ai) (20)
+  - [Supply Chain Attacks](#supply-chain-attacks) (22)
+  - [Threat Actors and Attack Vectors](#threat-actors-and-attack-vectors) (26)
+- [Part 3: Advancements in Security for AI](#part-3-advancements-in-security-for-ai) (28)
+  - [Offensive Security Tooling for AI](#offensive-security-tooling-for-ai) (28)
+  - Defensive Frameworks for AI (30) _(not included in extracted source)_
+  - Red Teaming and Risk Assessment (34) _(not included in extracted source)_
+  - Policies and Regulations (35) _(not included in extracted source)_
+- Part 4: Predictions and Recommendations (36) _(not included in extracted source)_
+- Resources (40) _(not included in extracted source)_
+- About HiddenLayer (43) _(not included in extracted source)_
 
 ---
 
 ## Foreword
 
-Humanity has entered an unprecedented technological evolution. No mission, organization, job, or person on the planet will go unimpacted by artiﬁcial intelligence this year. Revolutionizing every data-driven opportunity, AI has the potential to bring on a new era of prosperity, allowing the quality of life to reach unimaginable heights. Like any new groundbreaking technology, the potential for greatness is paralleled only by the inherent risk. It is critical that we do not allow ourselves to tunnel solely on harvesting the beneﬁts of AI without responsibly mitigating those risks. Make no mistake, for all the distrust of the black box nature of AI and the doom and gloom rhetoric of world domination, the greatest risk associated with AI for the foreseeable future is bad people.
+Humanity has entered an unprecedented technological evolution. No mission, organization, job, or person on the planet will go unimpacted by artificial intelligence this year. Revolutionizing every data-driven opportunity, AI has the potential to bring on a new era of prosperity, allowing the quality of life to reach unimaginable heights. Like any new groundbreaking technology, the potential for greatness is paralleled only by the inherent risk. It is critical that we do not allow ourselves to tunnel solely on harvesting the benefits of AI without responsibly mitigating those risks. Make no mistake, for all the distrust of the black box nature of AI and the doom and gloom rhetoric of world domination, the greatest risk associated with AI for the foreseeable future is bad people.
 
-Artiﬁcial intelligence is, by a wide margin, the most vulnerable technology ever to be deployed in production systems. It’s vulnerable at a code level, during training and development, post-deployment, over networks, via generative outputs, and more. We do not need to look far into the traditional cyber threat landscape to understand today’s adversarial AI attacks and predict their near-term patterns.
+Artificial intelligence is, by a wide margin, the most vulnerable technology ever to be deployed in production systems. It’s vulnerable at a code level, during training and development, post-deployment, over networks, via generative outputs, and more. We do not need to look far into the traditional cyber threat landscape to understand today’s adversarial AI attacks and predict their near-term patterns.
 
 In this report, we shed light on these vulnerabilities and how they impact commercial and federal organizations today. We provide insights from a survey of IT security and data science leaders navigating these challenges. We share predictions driven by data from HiddenLayer’s experiences securing AI in enterprise environments. Lastly, we reveal cutting-edge advancements in security controls for AI in all its forms.
 
 As we navigate an AI-driven era, let this report serve as a resource to understand and implement security for AI. Whether you’re a developer, data scientist, or security professional, we invite you to join us in securing AI for a safer future.
 
-We are incredibly excited to present to you the ﬁrst-ever HiddenLayer AI Threat Landscape Report.
+We are incredibly excited to present to you the first-ever HiddenLayer AI Threat Landscape Report.
 
-Tito
-CEO & Co-Founder
-(Unassisted by LLMs)
+**Tito**  
+CEO & Co-Founder  
+_(Unassisted by LLMs)_
+
+---
 
 ## Survey Insights at a Glance
 
-It’s important to know that AI is not some invincible new technology, but rather, a technology extremely vulnerable to cyber threats just like many others that came before it. The motivations for attacking AI are what you would expect. They range from ﬁnancial gain to manipulating public opinion to gaining competitive advantage. While industries are reaping the beneﬁts of increased efficiency and innovation thanks to AI, there is still the concerning reality that expanding the use of AI causes a signiﬁcant increase in security risks.
+It’s important to know that AI is not some invincible new technology, but rather, a technology extremely vulnerable to cyber threats just like many others that came before it. The motivations for attacking AI are what you would expect. They range from financial gain to manipulating public opinion to gaining competitive advantage. While industries are reaping the benefits of increased efficiency and innovation thanks to AI, there is still the concerning reality that expanding the use of AI causes a significant increase in security risks.
 
-A survey of 150 IT security leaders commissioned by HiddenLayer conﬁrms this concern. As the below results show, the industry is working hard to accelerate AI adoption – without having the proper security measures in place.
+A survey of 150 IT security leaders commissioned by HiddenLayer confirms this concern. As the below results show, the industry is working hard to accelerate AI adoption – without having the proper security measures in place.
+
+![Infographic summarizing survey statistics on AI adoption, challenges, budgets, breach sources, security measures, collaboration, and future planning]
 
 ### Pervasive Use of AI
 
@@ -86,9 +73,9 @@ A survey of 150 IT security leaders commissioned by HiddenLayer conﬁrms this c
 
 ### Budgets and Priorities
 
-- **97%** of IT leaders prioritize securing AI
+- **97%** of IT leaders prioritize securing AI.
 - **92%** are still developing a comprehensive plan for this emerging threat.
-- **94%** allocated budgets for AI security in 2024, but only **61%** are highly conﬁdent in their allocation.
+- **94%** allocated budgets for AI security in 2024, but only **61%** are highly confident in their allocation.
 
 ### Sources of AI Breaches
 
@@ -105,16 +92,17 @@ According to IT leaders, the top sources of AI breaches include:
 
 ### Security Measures
 
-Common measures to secure AI involve
+Common measures to secure AI involve:
 
 - building relationships with AI and security teams
 - scanning and auditing AI models
 - and determining the origin source of AI models.
+
 - **30%** of IT leaders have deployed a manual defense for adversarial attacks on their existing AI, while just **14%** are planning and testing for such attacks.
 
 ### Collaboration and Concerns
 
-- **83%** of IT leaders collaborate with external cybersecurity ﬁrms to enhance AI security.
+- **83%** of IT leaders collaborate with external cybersecurity firms to enhance AI security.
 - **58%** express doubts that the security protocols they’ve implemented can keep pace with evolving threats.
 
 ### Future Planning
@@ -127,52 +115,59 @@ Common measures to secure AI involve
 - **98%** of IT leaders are actively seeking technological solutions to enhance the security of AI and machine learning models.
 - **92%** of companies are building their own models to improve business operations.
 
+---
+
 ## Adversarial AI Over Time
 
-### Selected Offensive Milestones
-### Selected Defensive Milestones
-### AI Milestones
+![Timeline graphic showing Selected Offensive Milestones, Selected Defensive Milestones, and AI Milestones from 2002 to 2023]
 
-- 2002 Adoption of ML-based spam detection ﬁlters using Naive Bayes algorithm
-- 2004 First evasion techniques in linear spam ﬁlters by inserting “good” words
-- 2006 First paper outlining taxonomy of attacks against ML
-- 2012 First gradient-based poisoning attack against non-linear algorithms
-- 2014 First demonstrated attack against deep neural networks
-- 2015 OpenAI founded
-- 2016 Crowd-sourced poisoning of Microsoft’s Tay chatbot
-- 2016 Hugging Face launched as a chatbot service
-- 2017 First demonstrated black-box attack against machine learning
-- 2018 Introduction of Boundary Attack
-- 2018 Full model extraction attacks: KnockOffNets, CopycatCNN
-- 2019 Introduction of One Pixel and HopSkipJump attacks
-- 2019 Cylance endpoint bypass released - Cylance, I kill you
-- 2019 Singapore's Model AI Governance Framework
-- 2019 NIST IR Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigation
-- 2020 Hugging Face introduces the concept of "model cards" and "datasets"
-- 2021 First black-box neural payload injection technique
-- 2021 MITRE ATLAS released
-- 2022 EU AI Act
-- 2022 First prompt injection attacks against LLMs disclosed
-- 2022 Potential supply chain attack with ransomware embedded into AI model
-- 2022 Canada’s Artiﬁcial Intelligence and Data Act (AIDA)
-- 2022 Hugging Face has 50K models, 5K datasets, and 5K demos
-- 2022 US Blueprint for an AI Bill of Rights
-- 2022 Gartner TRISM
-- 2022 OpenAI launches ChatGPT
-- 2022 torchtriton - malicious PyTorch dependency found on PyPI
-- 2022 First ITW hijacked models containing reverse-shells and stagers
-- 2023 NIST AI Risk Management Framework (AI RMF)
-- 2023 First open-source replicas of closed-source models (Alpaca, OpenLLaMA)
-- 2023 Google Secure AI Framework (SAIF)
-- 2023 PoisonGPT - a demonstration of LLM poisoning
-- 2023 Hugging Face valued at $4.5 billion in latest round of funding
-- 2023 Nightshade - a tool for poisoning text-to-image models
-- 2023 US White House issues an executive order on the safe, secure, and trustworthy development and use of artiﬁcial intelligence
-- 2023 Hugging Face has 520k models and 112k datasets.
+**Legend:**
+- `+` Selected Offensive Milestones
+- `+` Selected Defensive Milestones
+- `+` AI Milestones
+
+- **2002** — Adoption of ML-based spam detection filters using Naive Bayes algorithm
+- **2004** — First evasion techniques in linear spam filters by inserting “good” words
+- **2006** — First paper outlining taxonomy of attacks against ML
+- **2012** — First gradient-based poisoning attack against non-linear algorithms
+- **2014** — First demonstrated attack against deep neural networks
+- **2015** — OpenAI founded
+- **2016** — Crowd-sourced poisoning of Microsoft’s Tay chatbot
+- **2016** — Hugging Face launched as a chatbot service
+- **2017** — First demonstrated black-box attack against machine learning
+- **2018** — Introduction of Boundary Attack
+- **2018** — Full model extraction attacks: KnockOffNets, CopycatCNN
+- **2019** — Introduction of One Pixel and HopSkipJump attacks
+- **2019** — Cylance endpoint bypass released - Cylance, I kill you
+- **2019** — Singapore's Model AI Governance Framework
+- **2019** — NIST IR Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigation
+- **2020** — Hugging Face introduces the concept of "model cards" and "datasets"
+- **2021** — First black-box neural payload injection technique
+- **2021** — MITRE ATLAS released
+- **2022** — EU AI Act
+- **2022** — First prompt injection attacks against LLMs disclosed
+- **2022** — Potential supply chain attack with ransomware embedded into AI model
+- **2022** — Canada’s Artificial Intelligence and Data Act (AIDA)
+- **2022** — Hugging Face has 50K models, 5K datasets, and 5K demos
+- **2022** — US Blueprint for an AI Bill of Rights
+- **2022** — Gartner TRISM
+- **2022** — OpenAI launches ChatGPT
+- **2022** — torchtriton - malicious PyTorch dependency found on PyPI
+- **2022** — First ITW hijacked models containing reverse-shells and stagers
+- **2023** — NIST AI Risk Management Framework (AI RMF)
+- **2023** — First open-source replicas of closed-source models (Alpaca, OpenLLaMA)
+- **2023** — Google Secure AI Framework (SAIF)
+- **2023** — PoisonGPT - a demonstration of LLM poisoning
+- **2023** — Hugging Face valued at $4.5 billion in latest round of funding
+- **2023** — Nightshade - a tool for poisoning text-to-image models
+- **2023** — US White House issues an executive order on the safe, secure, and trustworthy development and use of artificial intelligence
+- **2023** — Hugging Face has 520k models and 112k datasets.
+
+---
 
 ## Part 1: Risks Related to the Use of AI
 
-Like with any other life-changing technology, artiﬁcial intelligence is a double-edged sword. Although it’s already starting to have a massively positive impact on our lives and workﬂows, it also has tremendous potential to cause serious harm, especially if used carelessly or with overt malicious purposes.
+Like with any other life-changing technology, artificial intelligence is a double-edged sword. Although it’s already starting to have a massively positive impact on our lives and workflows, it also has tremendous potential to cause serious harm, especially if used carelessly or with overt malicious purposes.
 
 There are plenty of ways in which adversaries - such as criminals, terrorists, cyber threat actors, foul-playing competitors, and repressive nation-states - can utilize AI to their advantage. There are also numerous obscure risks related to the legitimate use of this technology.
 
@@ -183,37 +178,37 @@ Generative AI is especially vulnerable to abuse. It can be:
 - used to develop deepfake images, audio and video
 - leveraged by any malicious activity to provide access to dangerous or illegal information
 
-Privacy is also an issue when it comes to the information we share with AI-based tools. Data leakage can cause signiﬁcant legal issues for businesses and institutions. In addition, because of code generation tools, vulnerabilities could be introduced into the software - intentionally, by poisoning the datasets, or unintentionally, by training the models on already vulnerable code. All this is on top of copyright violations and various ethical and societal concerns that leading industry experts have repeatedly voiced.
+Privacy is also an issue when it comes to the information we share with AI-based tools. Data leakage can cause significant legal issues for businesses and institutions. In addition, because of code generation tools, vulnerabilities could be introduced into the software - intentionally, by poisoning the datasets, or unintentionally, by training the models on already vulnerable code. All this is on top of copyright violations and various ethical and societal concerns that leading industry experts have repeatedly voiced.
 
 ### Harmful Content Creation
 
-The cybercrime business has skyrocketed. Everything from easily accessible dark web marketplaces to ready-to-use attack toolkits and Ransomware-as-a-Ser-vice leveraging practically untraceable cryptocurrencies, have helped cybercriminals thrive as law enforcement struggles to track them down. As if this wasn’t bad enough, generative AI enables instant and effortless access to a world of devious attack scenarios while providing elaborate phishing and malware for anyone who dares to ask for it. AI chatbots can also access illegal information that could result in physical threats.
+The cybercrime business has skyrocketed. Everything from easily accessible dark web marketplaces to ready-to-use attack toolkits and Ransomware-as-a-Service leveraging practically untraceable cryptocurrencies, have helped cybercriminals thrive as law enforcement struggles to track them down. As if this wasn’t bad enough, generative AI enables instant and effortless access to a world of devious attack scenarios while providing elaborate phishing and malware for anyone who dares to ask for it. AI chatbots can also access illegal information that could result in physical threats.
 
-Malicious users could, for example, evade the protective ﬁlters of a chatbot and trick it into providing recipes for making explosives.
+Malicious users could, for example, evade the protective filters of a chatbot and trick it into providing recipes for making explosives.
 
 > OpenAI and Microsoft have recently unveiled the many ways in which state-affiliated threat actors tried to abuse their AI solutions to aid malicious campaigns. Adversaries with links to North Korea, Iran, Russia and China were found to use large language models for assistance with activities such as scripting, social engineering, vulnerability research, post-exploitation techniques, detection evasion, and military reconnaissance.
 
-While the most widely used generative AI solutions strive to implement strong ﬁlters and content restrictions, most have been proven relatively easy to bypass. Moreover, open-source AI models can be ﬁne-tuned to work without any restrictions whatsoever. Such models could be kept private to the adversaries or provided to the broader public on the dark web. The security community still needs to devise a workable solution to the complicated problem of accessing illegal/dangerous content via AI chatbots.
+While the most widely used generative AI solutions strive to implement strong filters and content restrictions, most have been proven relatively easy to bypass. Moreover, open-source AI models can be fine-tuned to work without any restrictions whatsoever. Such models could be kept private to the adversaries or provided to the broader public on the dark web. The security community still needs to devise a workable solution to the complicated problem of accessing illegal/dangerous content via AI chatbots.
 
 ### Deepfakes
 
-Another obvious concern is the creation of very authen-tic-looking deepfake images, audio, and video. These could be used to steal money, extract sensitive information, ruin personal reputations, and spread misinformation.
+Another obvious concern is the creation of very authentic-looking deepfake images, audio, and video. These could be used to steal money, extract sensitive information, ruin personal reputations, and spread misinformation.
 
-> In one of the biggest deepfake scams to date, adversaries were able to defraud a multinational corporation of $25 million. The ﬁnancial worker who approved the transfer had previously attended a video conference call with what seemed to be the company's CFO, as well as a number of other colleagues the employee recognized. These all turned out to be deepfake videos.
+> In one of the biggest deepfake scams to date, adversaries were able to defraud a multinational corporation of $25 million. The financial worker who approved the transfer had previously attended a video conference call with what seemed to be the company's CFO, as well as a number of other colleagues the employee recognized. These all turned out to be deepfake videos.
 
-Scammers have for years been able to mislead people. Even the least sophisticated error-ridden messages and calls usually claim a number of victims. The emergence of deepfakes brings this problem to a completely new level, where even a seasoned cybersecurity expert will have hard time distinguishing truth from falsehood. It's not just money and reputation that is at stake here. Deepfakes can be used to disrupt political campaigns, rig democratic elections, manipulate societies, and stir unrest. Democra-cy and social order can greatly suffer if sufficient measures are not timely implemented.
+Scammers have for years been able to mislead people. Even the least sophisticated error-ridden messages and calls usually claim a number of victims. The emergence of deepfakes brings this problem to a completely new level, where even a seasoned cybersecurity expert will have hard time distinguishing truth from falsehood. It's not just money and reputation that is at stake here. Deepfakes can be used to disrupt political campaigns, rig democratic elections, manipulate societies, and stir unrest. Democracy and social order can greatly suffer if sufficient measures are not timely implemented.
 
 ### Data Privacy and Leakage
 
-When a new, exciting technology that makes people’s lives easier comes to market, it’s hard not to dive in and reap the beneﬁts immediately – especially if it’s free. But we should all be aware that although we’re not shelling out money, there is still a cost: our data.
+When a new, exciting technology that makes people’s lives easier comes to market, it’s hard not to dive in and reap the benefits immediately – especially if it’s free. But we should all be aware that although we’re not shelling out money, there is still a cost: our data.
 
 Guidelines for protecting privacy always lag behind the adoption of new technologies. Too often, the implications of privacy breaches become clear only after the initial furor dies down. We saw this with social networks and are already seeing it happen with generative AI.
 
-For example, the terms and conditions agreement for any AI-based service should state how the service provider uses our request prompts. However, these are often intentionally lengthy texts written in difficult language. If you don’t want to spend hours deciphering the ﬁne print, it’s best to assume that every request made to the model is logged, stored, and processed in one way or another. At a minimum, expect that your inputs are fed into the training dataset and, therefore, could be accidentally leaked in outputs for other requests.
+For example, the terms and conditions agreement for any AI-based service should state how the service provider uses our request prompts. However, these are often intentionally lengthy texts written in difficult language. If you don’t want to spend hours deciphering the fine print, it’s best to assume that every request made to the model is logged, stored, and processed in one way or another. At a minimum, expect that your inputs are fed into the training dataset and, therefore, could be accidentally leaked in outputs for other requests.
 
 > In March 2023, Samsung experienced a serious leakage of intellectual property, where employees were found to be pasting portions of proprietary source code into ChatGPT. This resulted in a company-wide ban on the usage of AI chatbots.
 
-Moreover, many providers might feel tempted to proﬁt on the side and sell the input data to research ﬁrms, advertisers, or any other interested third party.
+Moreover, many providers might feel tempted to profit on the side and sell the input data to research firms, advertisers, or any other interested third party.
 
 ### Copyright Violation
 
@@ -221,188 +216,200 @@ The rapid, large-scale incorporation of generative AI will likely spur a variety
 
 The models behind generative AI solutions are typically trained on swaths of publicly available data, some of which are protected by copyright laws. The generated content is merely a mix of things published somewhere (text, pictures, video, or audio) and included in the training dataset. The problem is that generative AI can’t distinguish between inspiration and plagiarism. It often gives outputs too close to the creations it was trained on without crediting the original work’s authors. This can result in serious copyright violations.
 
-There is also the question of consent. Currently, no laws prevent service providers from training their models on any kind of data as long as it’s legal and public. This is how a generative AI can write a poem or create an image in a speciﬁc author’s style. Understandably, most writers and artists do not appreciate their work being used in such a way.
+There is also the question of consent. Currently, no laws prevent service providers from training their models on any kind of data as long as it’s legal and public. This is how a generative AI can write a poem or create an image in a specific author’s style. Understandably, most writers and artists do not appreciate their work being used in such a way.
 
-> Stability AI, which provides one of the most popular text-to-image generators called Stable Diffusion, is facing multiple lawsuits for wrongfully using copyright-protected images to train their models. One of these lawsuits, brought on by Getty Images, alleges that Stability AI utilized millions of copyrighted images and their metadata without obtaining permission from Getty or offering any compensation. Several artists also ﬁled class-action suits against both Stability AI and its rival, Midjourney, pointing out that images generated in the style of a particular author directly compete with the author's own work.
+> Stability AI, which provides one of the most popular text-to-image generators called Stable Diffusion, is facing multiple lawsuits for wrongfully using copyright-protected images to train their models. One of these lawsuits, brought on by Getty Images, alleges that Stability AI utilized millions of copyrighted images and their metadata without obtaining permission from Getty or offering any compensation. Several artists also filed class-action suits against both Stability AI and its rival, Midjourney, pointing out that images generated in the style of a particular author directly compete with the author's own work.
 
 ### Accuracy and Bias Issues
 
-The old saying states that AI models are only as good as their training dataset. But large generative AI models are trained on terabytes of data, in most cases indiscriminate-ly scraped from the Internet, making careful vetting of the training set impossible. This causes problems concerning the accuracy, fairness, and general sanity of the model, as well as the possibility of data privacy breaches if the model is accidentally trained on sensitive data. Moreover, the rise of online learning, where user input is continuous-ly fed into the training process, makes AI solutions prone to bias, misinformation, and intentional poisoning.
+The old saying states that AI models are only as good as their training dataset. But large generative AI models are trained on terabytes of data, in most cases indiscriminately scraped from the Internet, making careful vetting of the training set impossible. This causes problems concerning the accuracy, fairness, and general sanity of the model, as well as the possibility of data privacy breaches if the model is accidentally trained on sensitive data. Moreover, the rise of online learning, where user input is continuously fed into the training process, makes AI solutions prone to bias, misinformation, and intentional poisoning.
 
 AI algorithms have no notion of fairness on their own, so they need to be trained on a well-balanced and fully representative dataset in order to avoid any kind of discrimination.
 
-However, more often than not, the training process involves large amounts of historical information collected over the past decades. Such data tends to be very under-representative of marginalized groups. Because of this, resulting models will be inherently biased towards things they ﬁnd more common in their training datasets. The built-in bias of AI can be easily seen in the case of text generation and image generation models. These models often follow gender, age, and skin color stereotypes that are deemed inappropriate and harmful in modern society. The damage can be very serious if a biased model is implemented in such settings as healthcare, ﬁnance, or human resources.
+However, more often than not, the training process involves large amounts of historical information collected over the past decades. Such data tends to be very under-representative of marginalized groups. Because of this, resulting models will be inherently biased towards things they find more common in their training datasets.
 
-> In 2019, the AI algorithm used in the U.S. healthcare system was found to be racially biased which resulted in black patients receiving lower risk scores and were less often identiﬁed for extra care.
+The built-in bias of AI can be easily seen in the case of text generation and image generation models. These models often follow gender, age, and skin color stereotypes that are deemed inappropriate and harmful in modern society. The damage can be very serious if a biased model is implemented in such settings as healthcare, finance, or human resources.
 
-Even if the dataset contains unbiased and accurate infor-mation, an AI algorithm does not always get it right and might sometimes arrive at bizarrely incorrect conclusions.
+> In 2019, the AI algorithm used in the U.S. healthcare system was found to be racially biased which resulted in black patients receiving lower risk scores and were less often identified for extra care.
 
-> Meta’s short-lived Galactica model was trained on millions of scientiﬁc articles, textbooks, and websites. Despite the training set likely being thoroughly vetted, the model was serving falsehoods and pseudo-scientiﬁc babble in a matter of hours, making up citations that never existed and inventing papers written by imaginary authors.
+Even if the dataset contains unbiased and accurate information, an AI algorithm does not always get it right and might sometimes arrive at bizarrely incorrect conclusions.
 
-These are called “hallucinations” and are an intrinsic attribute of current AI technology. By design, AI cannot distinguish between reality and ﬁction, so if the training dataset contains a mix of both, chances are the AI will at times respond with ﬁction.
+> Meta’s short-lived Galactica model was trained on millions of scientific articles, textbooks, and websites. Despite the training set likely being thoroughly vetted, the model was serving falsehoods and pseudo-scientific babble in a matter of hours, making up citations that never existed and inventing papers written by imaginary authors.
+
+These are called “hallucinations” and are an intrinsic attribute of current AI technology. By design, AI cannot distinguish between reality and fiction, so if the training dataset contains a mix of both, chances are the AI will at times respond with fiction.
 
 ### Other Ethical & Societal Issues
 
-Besides biased and inaccurate information, a generative AI model can also give advice that appears technically sane but can prove harmful in certain circumstances or when the context is missing or misunderstood. This is especially true in so-called “emotional AI” – machine learning applica-tions designed to recognize human emotions. Such applications have been used for some time, mainly in market trend predictions, but are increasingly adopted in human resources and counseling.
+Besides biased and inaccurate information, a generative AI model can also give advice that appears technically sane but can prove harmful in certain circumstances or when the context is missing or misunderstood. This is especially true in so-called “emotional AI” – machine learning applications designed to recognize human emotions. Such applications have been used for some time, mainly in market trend predictions, but are increasingly adopted in human resources and counseling.
 
 Given the probabilistic nature of the AI models and the often lack of necessary context, this can be quite dangerous. Privacy watchdogs now warn against using “emotional AI” in any professional setting.
 
-The ability of AI to almost perfectly mimic human behavior can prove very dangerous. Some people might be com-pelled to believe the AI bot's hallucinations or even conclude that it is sentient; others might feel intimidated or hurt by its emotionally charged responses. In some circumstances, people could be manipulated to give away sensitive data or act in a harmful way. This is just the tip of the iceberg.
+The ability of AI to almost perfectly mimic human behavior can prove very dangerous. Some people might be compelled to believe the AI bot's hallucinations or even conclude that it is sentient; others might feel intimidated or hurt by its emotionally charged responses. In some circumstances, people could be manipulated to give away sensitive data or act in a harmful way. This is just the tip of the iceberg.
 
-> It was recently revealed that a would-be assassin, who was arrested on his way to kill the British Queen with a crossbow in December 2021, was in fact encouraged to do so by an AI chatbot. Prior to the attack, the man created an artiﬁcial "girlfriend" on Replika, a platform that offers personalized and empathetic AI companions. He exchanged thousands of messages with the chatbot, many of them discussing the murderous plan. The bot responses were in support of the plan and bolstered the conﬁdence of the attacker.
+> It was recently revealed that a would-be assassin, who was arrested on his way to kill the British Queen with a crossbow in December 2021, was in fact encouraged to do so by an AI chatbot.
+>
+> Prior to the attack, the man created an artificial "girlfriend" on Replika, a platform that offers personalized and empathetic AI companions. He exchanged thousands of messages with the chatbot, many of them discussing the murderous plan. The bot responses were in support of the plan and bolstered the confidence of the attacker.
 
 Used with malicious intent, AI chatbots can become very effective tools in misinformation and manipulation – especially if people are led to believe that they are interacting with fellow humans. Add voice and video synthesis to the mix, and we get something far more terrifying than Twitter bots and fake Facebook accounts. If highly personalized and trained on specially crafted datasets, such bots could steal the identities of real people.
 
-With the rapid adaptation of generative AI, there is a substantial prospect that AI creations will dominate the web in a couple of years. At the moment, disclosing the use of AI in producing content is not a legal requirement, so we can expect that there are many more AI-generated texts on the web than it might seem on the surface. The speed at which chatbots can produce data, coupled with easy access for everyone in the world, means that we might soon become overwhelmed with dubious-quality AI-gener-ated material. Moreover, suppose we keep training the models on online data. In that case, they will eventually be fed their own creations in an ever-lasting quality-degrading loop, turning the Dead Internet theory into reality.
+With the rapid adaptation of generative AI, there is a substantial prospect that AI creations will dominate the web in a couple of years. At the moment, disclosing the use of AI in producing content is not a legal requirement, so we can expect that there are many more AI-generated texts on the web than it might seem on the surface. The speed at which chatbots can produce data, coupled with easy access for everyone in the world, means that we might soon become overwhelmed with dubious-quality AI-generated material. Moreover, suppose we keep training the models on online data. In that case, they will eventually be fed their own creations in an ever-lasting quality-degrading loop, turning the Dead Internet theory into reality.
+
+---
 
 ## Part 2: Risks Faced by AI-based Systems
 
-There’s a lot of conversation about the safe and ethical use of AI-powered tools; however, the security and safety of AI systems themselves are still often overlooked. It’s vital to remember that, like with any other ubiquitous technology, AI-based solutions can be abused by attackers, resulting in disruption, ﬁnancial loss, reputational harm, or even risk to human health and life.
+There’s a lot of conversation about the safe and ethical use of AI-powered tools; however, the security and safety of AI systems themselves are still often overlooked. It’s vital to remember that, like with any other ubiquitous technology, AI-based solutions can be abused by attackers, resulting in disruption, financial loss, reputational harm, or even risk to human health and life.
 
-Three major types of attacks on AI:
+**Three major types of attacks on AI:**
 
 - **Adversarial Machine Learning Attacks** - attacks against AI algorithms, aimed to alter AI’s behavior, evade AI-based detection, or steal the underlying technology
-- **Generative AI System Attacks** - attacks against AI’s ﬁlters and restrictions, intended to generate content deemed harmful or illegal
+- **Generative AI System Attacks** - attacks against AI’s filters and restrictions, intended to generate content deemed harmful or illegal
 - **Supply Chain Attacks** - attacks against ML artifacts and platforms, with the intention of arbitrary code execution and delivery of traditional malware
 
 ### Adversarial Machine Learning Attacks
 
-To help you understand adversarial machine learning attacks, let’s ﬁrst go over some basic terminology.
+To help you understand adversarial machine learning attacks, let’s first go over some basic terminology.
 
-- **Artiﬁcial intelligence** is the general term comprising any system that mimics human intelligence.
+- **Artificial intelligence** is the general term comprising any system that mimics human intelligence.
 - **Machine Learning** is the technology that enables AI to learn and improve its predictions.
-- **Machine Learning Models** are the decision-making systems that lie at the core of most modern AI-based. It analyzes the input, such as a picture, a text prompt, or a binary ﬁle, and makes a prediction based on the information it has learned from in the past.
+- **Machine Learning Models** are the decision-making systems that lie at the core of most modern AI-based. It analyzes the input, such as a picture, a text prompt, or a binary file, and makes a prediction based on the information it has learned from in the past.
 - **Model Training** involves feeding vast amounts of relevant data into a machine learning algorithm to produce a trained model, which can then be deployed into production and made available for users to query through an interface or an API.
 
 Adversarial attacks against machine learning usually aim to do three things:
 
 - Alter the model’s behavior, for example, to make it biased, inaccurate, or malicious
-- Bypass or evade the model, for example, to trigger incorrect classiﬁcation or avoid detection
+- Bypass or evade the model, for example, to trigger incorrect classification or avoid detection
 - Replicate the model or data used to train it, stealing the intellectual property.
 
 Let’s look at some of the most popular machine learning attacks today.
 
 #### Data Poisoning
 
-Model training is one of the crucial phases in building an AI-based solution. During this stage, the model learns how to behave based on inputs from the training dataset. Any malicious interference in the learning process can signiﬁcantly impact the reliability of the resulting model.
+Model training is one of the crucial phases in building an AI-based solution. During this stage, the model learns how to behave based on inputs from the training dataset. Any malicious interference in the learning process can significantly impact the reliability of the resulting model.
 
-Data poisoning attacks aim to modify the model's behavior. The goal is to make the predictions biased, inaccurate, or otherwise manipulated to serve the attacker’s purpose. Attackers can perform data poisoning in two ways: by modifying entries in the existing dataset (for example, changing features or ﬂipping labels) or injecting the dataset with a new, specially doctored portion of data.
+Data poisoning attacks aim to modify the model's behavior. The goal is to make the predictions biased, inaccurate, or otherwise manipulated to serve the attacker’s purpose. Attackers can perform data poisoning in two ways: by modifying entries in the existing dataset (for example, changing features or flipping labels) or injecting the dataset with a new, specially doctored portion of data.
 
-![Diagram showing the flow of data poisoning: Training Data -> Training Process -> Trained Model -> Decision Process -> Input -> Prediction, with an arrow from Training Data to Training Process labeled "Attacks Against AI - Data Poisoning" indicating the point of attack.](Attacks%20Against%20AI%20-%20Data%20Poisoning)
+![Diagram titled "Attacks Against AI - Data Poisoning" illustrating Training Data feeding into the Training Process to produce a Trained Model, which uses a Decision Process to turn an Input into a Prediction]
 
-AI solutions that are most prone to this type of attack use continuous learning. This is where the model is constantly retrained on new user-supplied data. Because the users’ input is often not carefully validated and sanitized, an adversary can craft speciﬁc inputs to sway the model. A model is only as good as its training data, and predictions from a model trained on inaccurate data will always be biased or incorrect. One or few poisoned requests will hardly make a difference. Still, adversaries can try to manipulate the public to interact with the model in a speciﬁc way or use botnets to amplify the amount of poisoned input sent to the model.
+AI solutions that are most prone to this type of attack use continuous learning. This is where the model is constantly retrained on new user-supplied data. Because the users’ input is often not carefully validated and sanitized, an adversary can craft specific inputs to sway the model.
+
+A model is only as good as its training data, and predictions from a model trained on inaccurate data will always be biased or incorrect. One or few poisoned requests will hardly make a difference. Still, adversaries can try to manipulate the public to interact with the model in a specific way or use botnets to amplify the amount of poisoned input sent to the model.
 
 Systems that often make use of online training or continuous-learning models and, therefore, are susceptible to data poisoning attacks include:
 
 - Chatbots and digital assistants
 - Text auto-complete tools
 - Trend prediction and recommendation systems
-- Spam ﬁlters and anti-malware solutions
+- Spam filters and anti-malware solutions
 - Intrusion detection systems
 - Financial fraud prevention
 - Medical diagnostic tools
 
-Many modern ML solutions opt for a distributed learning method called federated learning, where the training dataset is scattered amongst several independent devices. During federated learning, the ML model is downloaded and trained locally on each participating edge device. The updates are pushed to the central server or shared directly between the nodes. The local training dataset is private to the participating device and is never shared outside of it. Federated learning helps companies maximize the amount and diversity of the training data while preserving the data privacy of collaborating users. It’s not surprising, then, that this approach has become widely used in solutions ranging from everyday-use mobile phone applications to self-driving cars, manufacturing, and healthcare. However, delegating the model training process to an often random and unveriﬁed cohort of users ampliﬁes the risk of training-time attacks and model hijacking.
+Many modern ML solutions opt for a distributed learning method called federated learning, where the training dataset is scattered amongst several independent devices. During federated learning, the ML model is downloaded and trained locally on each participating edge device. The updates are pushed to the central server or shared directly between the nodes. The local training dataset is private to the participating device and is never shared outside of it. Federated learning helps companies maximize the amount and diversity of the training data while preserving the data privacy of collaborating users. It’s not surprising, then, that this approach has become widely used in solutions ranging from everyday-use mobile phone applications to self-driving cars, manufacturing, and healthcare. However, delegating the model training process to an often random and unverified cohort of users amplifies the risk of training-time attacks and model hijacking.
 
-Data poisoning attacks are relatively easy to perform even for uninitiated adversaries because creating “polluted” input can often be done intuitively without specialist knowledge. Such attacks happen daily, from manipulating text completion mechanisms to inﬂuencing product reviews to political disinformation campaigns.
+Data poisoning attacks are relatively easy to perform even for uninitiated adversaries because creating “polluted” input can often be done intuitively without specialist knowledge. Such attacks happen daily, from manipulating text completion mechanisms to influencing product reviews to political disinformation campaigns.
 
-#### Data Poisoning in the Wild
+##### Data Poisoning in the Wild
 
-One of the ﬁrst widely publicized examples of data poisoning concerned Microsoft's early chatbot called Tay. Continuously trained on user-provided input, Tay launched on Twitter in March 2016 - only to be shut down after a mere 16 hours of existence. In this short timeframe, users managed to sway the bot to become rude and racist and produce biased and harmful output. Although it was not a coordinated attack, Microsoft suffered some reputational damage just because of unintended trolling and was even threatened with legal action.
+One of the first widely publicized examples of data poisoning concerned Microsoft's early chatbot called Tay. Continuously trained on user-provided input, Tay launched on Twitter in March 2016 - only to be shut down after a mere 16 hours of existence. In this short timeframe, users managed to sway the bot to become rude and racist and produce biased and harmful output. Although it was not a coordinated attack, Microsoft suffered some reputational damage just because of unintended trolling and was even threatened with legal action.
 
-More sophisticated attempts at data poisoning could potentially have a devastating impact. Worse, pre-trained models are not immune to poisoning either, as they can be manipulated during ﬁne-tuning. In an attack called PoisonGPT, researchers recently demonstrated that surgical modiﬁcations to an existing GPT-based model with the use of a technique called Rank-One Model Editing can make it spread attacker-controlled disinformation while performing just as well as the original model on all the other topics.
+More sophisticated attempts at data poisoning could potentially have a devastating impact. Worse, pre-trained models are not immune to poisoning either, as they can be manipulated during fine-tuning. In an attack called PoisonGPT, researchers recently demonstrated that surgical modifications to an existing GPT-based model with the use of a technique called Rank-One Model Editing can make it spread attacker-controlled disinformation while performing just as well as the original model on all the other topics.
 
 Another use case for data poisoning is code generation and automatic code suggestion tools that help developers write programming code. Poisoning the training dataset of underlying AI models can force these tools to suggest insecure, vulnerable, or malicious code. This was demonstrated in the TrojanPuzzle attack.
 
-Text-to-image models can also be poisoned to render them useless. Nightshade is a tool intended for artists who don’t want their visual art to be used to train AI models but still wish to publish their work online. Nightshade allows users to add special invisible modiﬁcations to their images. If a certain amount of Nightshade-modiﬁed images is used in the training of a generative AI model, the model will cease to produce reliable outputs.
+Text-to-image models can also be poisoned to render them useless. Nightshade is a tool intended for artists who don’t want their visual art to be used to train AI models but still wish to publish their work online. Nightshade allows users to add special invisible modifications to their images. If a certain amount of Nightshade-modified images is used in the training of a generative AI model, the model will cease to produce reliable outputs.
 
-#### Data Poisoning in Academic Research
+##### Data Poisoning in Academic Research
 
-2023 marked a signiﬁcant turning point in AI academic research, with a heightened focus on potential risks of poisoning attacks on large language models (LLMs) and diffusion models. These advanced models, which extract vast quantities of data from the internet, present a challenge for manual auditing due to their sheer scale and complexity. This makes them particularly susceptible to targeted poisoning efforts, where malicious data could be introduced into the training set to manipulate the models’ behavior.
+2023 marked a significant turning point in AI academic research, with a heightened focus on potential risks of poisoning attacks on large language models (LLMs) and diffusion models. These advanced models, which extract vast quantities of data from the internet, present a challenge for manual auditing due to their sheer scale and complexity. This makes them particularly susceptible to targeted poisoning efforts, where malicious data could be introduced into the training set to manipulate the models’ behavior.
 
 Researchers have studied various strategies to detect and prevent such attacks:
 
-- “Universal Jailbreak Backdoors from Poisoned Human Feedback” - Rando and Tramèr discuss a new threat in RLHF-trained models, where attackers embed a universal backdoor trigger to provoke harmful respons-es. They showcase the challenges in creating robust defenses against such attacks.
-- “Text-to-Image Diffusion Models can be Easily Backdoored through Multimodal Data Poisoning” - Zhai et al. explore backdoor attacks on text-to-image diffusion models and propose the BadT2I framework for injecting backdoors at different semantic levels.
-- “Poisoning Web-Scale Training Datasets is Practical” - Carlini and colleagues introduce two new dataset poisoning attacks, highlight-ing the feasibility of purchasing expired domains linked to various datasets to re-host poisoned data.
-- “Poisoning Language Models During Instruc-tion Tuning” - Wan, Wallace, Shen, and Klein demonstrate how adversaries can insert poison examples into user-submitted data-sets, manipulating model predictions with trigger phrases.
+- **“Universal Jailbreak Backdoors from Poisoned Human Feedback”** - Rando and Tramèr discuss a new threat in RLHF-trained models, where attackers embed a universal backdoor trigger to provoke harmful responses. They showcase the challenges in creating robust defenses against such attacks.
+- **“Text-to-Image Diffusion Models can be Easily Backdoored through Multimodal Data Poisoning”** - Zhai et al. explore backdoor attacks on text-to-image diffusion models and propose the BadT2I framework for injecting backdoors at different semantic levels.
+- **“Poisoning Web-Scale Training Datasets is Practical”** - Carlini and colleagues introduce two new dataset poisoning attacks, highlighting the feasibility of purchasing expired domains linked to various datasets to re-host poisoned data.
+- **“Poisoning Language Models During Instruction Tuning”** - Wan, Wallace, Shen, and Klein demonstrate how adversaries can insert poison examples into user-submitted datasets, manipulating model predictions with trigger phrases.
 
 #### Model Evasion
 
-Attacks performed against an AI model after it has been deployed in production, whether on the endpoint or in the cloud, are called inference attacks. In this context, the term inference describes a data mining technique that leaks sensitive information about the model or training dataset.
+Attacks performed against an AI model after it has been deployed in production, whether on the endpoint or in the cloud, are called inference attacks. In this context, the term inference describes a data mining technique that leaks sensitive information about the model or training dataset. Knowledge is inferred from the outputs the model produces for a specially prepared data set. The attackers don’t need privileged access to the model artifacts, training data, or training process. The ability to query the model and see its predictions is all that is needed to perform an inference attack. This can be done through the regular UI or API access that many AI-based systems provide to customers.
 
-Knowledge is inferred from the outputs the model produces for a specially prepared data set. The attackers don’t need privileged access to the model artifacts, training data, or training process. The ability to query the model and see its predictions is all that is needed to perform an inference attack. This can be done through the regular UI or API access that many AI-based systems provide to customers. By repetitively querying the model with specially crafted requests - each just a bit different from the previous one - and recording all the model’s predictions, attackers can comprehensively understand the model or the training dataset. This information can be used in, for example, model bypass attacks. It can also help reconstruct the model itself, effectively stealing it.
+By repetitively querying the model with specially crafted requests - each just a bit different from the previous one - and recording all the model’s predictions, attackers can comprehensively understand the model or the training dataset. This information can be used in, for example, model bypass attacks. It can also help reconstruct the model itself, effectively stealing it.
 
-![Diagram showing the flow of model evasion: Training Data -> Training Process -> TRAINING -> Trained Model -> PRODUCTION -> Input -> Decision Process -> Prediction, with an arrow from Input to Decision Process labeled "Attacks Against AI - Model Evasion" indicating the point of attack.](Attacks%20Against%20AI%20-%20Model%20Evasion)
+![Diagram titled "Attacks Against AI - Model Evasion" showing Training Data -> Training Process -> Trained Model under TRAINING, and Input -> Decision Process -> Prediction under PRODUCTION]
 
-Evasion attacks, also known as model bypasses, aim to intentionally manipulate model inputs to produce misclassiﬁcations.
+Evasion attacks, also known as model bypasses, aim to intentionally manipulate model inputs to produce misclassifications.
 
-Maliciously crafted inputs to a model are referred to as adversarial examples. Their purpose is typically to evade correct classiﬁcation or trigger speciﬁc attacker-deﬁned outcome. They can also help an attacker learn the decision boundaries of a model.
+Maliciously crafted inputs to a model are referred to as adversarial examples. Their purpose is typically to evade correct classification or trigger specific attacker-defined outcome. They can also help an attacker learn the decision boundaries of a model.
 
-To create an adversarial example, the attacker manipulates the input in such a way that the model classiﬁcation of this input changes. The difference between the original and the manipulated input often remains imperceptible to humans. For instance, in a visual recognition system, the attacker could modify an image by adding a layer of noise invisible to the human eye - or even rotating the image, or changing a single pixel.This would cause the AI model to give the wrong prediction. Attackers usually send large amounts of slightly different inputs to the model and record the predictions until a sample that triggers the desired misclassiﬁcation is found.
+To create an adversarial example, the attacker manipulates the input in such a way that the model classification of this input changes. The difference between the original and the manipulated input often remains imperceptible to humans. For instance, in a visual recognition system, the attacker could modify an image by adding a layer of noise invisible to the human eye - or even rotating the image, or changing a single pixel. This would cause the AI model to give the wrong prediction. Attackers usually send large amounts of slightly different inputs to the model and record the predictions until a sample that triggers the desired misclassification is found.
 
-This evasion technique can also apply to any other model types used for classiﬁcation. It’s been used in the wild for some time, mostly by cybercriminals trying to bypass security solutions. The earliest application was against ML-based spam ﬁlters designed to predict which emails are junk based on the occurrences of speciﬁc words in them. Spammers quickly found their way around these ﬁlters by adding words associated with legitimate correspondence to their messages. Similar techniques bypass malware detection engines, intrusion detection systems, fraud detection, biometric authentication, and visual recognition.
+This evasion technique can also apply to any other model types used for classification. It’s been used in the wild for some time, mostly by cybercriminals trying to bypass security solutions. The earliest application was against ML-based spam filters designed to predict which emails are junk based on the occurrences of specific words in them. Spammers quickly found their way around these filters by adding words associated with legitimate correspondence to their messages. Similar techniques bypass malware detection engines, intrusion detection systems, fraud detection, biometric authentication, and visual recognition.
 
-#### Model Evasion in the Wild
+##### Model Evasion in the Wild
 
-One of the ﬁrst notable instances of an AI evasion attack was demonstrated in 2019 by Skylight Cyber researchers who targeted a leading anti-malware solution. The researchers had created a universal bypass against the AI-based endpoint malware classiﬁcation model. The attack used inference to determine a subset of strings that, when embedded in malware, would trick the AI model into classifying malicious software as benign. This attack spawned several anti-virus bypass toolkits such as MalwareGym and MalwareRL, where evasion attacks have been combined with reinforcement learning to automatically generate mutations in malware that make it appear benign to malware classiﬁcation models.
+One of the first notable instances of an AI evasion attack was demonstrated in 2019 by Skylight Cyber researchers who targeted a leading anti-malware solution. The researchers had created a universal bypass against the AI-based endpoint malware classification model. The attack used inference to determine a subset of strings that, when embedded in malware, would trick the AI model into classifying malicious software as benign. This attack spawned several anti-virus bypass toolkits such as MalwareGym and MalwareRL, where evasion attacks have been combined with reinforcement learning to automatically generate mutations in malware that make it appear benign to malware classification models.
 
-Security vendors that provide AI-based technology (be it antivirus, spam ﬁlter, IDS, or authentication/authorization systems) have long faced evasion attacks from cyber criminals trying to bypass detection. The same is true for ﬁnancial institutions and their fraud prevention mechanisms.
+Security vendors that provide AI-based technology (be it antivirus, spam filter, IDS, or authentication/authorization systems) have long faced evasion attacks from cyber criminals trying to bypass detection. The same is true for financial institutions and their fraud prevention mechanisms.
 
 These attacks could also be used to hijack self-driving cars, as they have shown in the past. Researchers demonstrated that putting a specially crafted (but innocent-looking) sticker on a STOP sign can fool on-board models to misclassify the sign and keep driving. Similarly, attackers wanting to bypass a facial recognition system might design a special pair of sunglasses that will make the wearer invisible to the system. An adversarial state could try to evade satellite imagery object detection systems used by the military to recognize planes, vehicles, and military structures. The Russian Air Force already used a crude bypass of this sort by painting fake bomber shapes on the tarmac to fool satellite photo recognition systems into thinking these are real planes. The possibilities are endless, and some can have potentially lethal consequences.
 
-#### Model Evasion in Academic Research
+##### Model Evasion in Academic Research
 
 Despite continuous advancements in AI and machine learning, preventing adversarial attacks remains elusive. The same vulnerabilities that compromise the integrity of image recognition systems are also found in large language models (LLMs), making them susceptible to similar adversarial manipulations. However, recent research has shown promising developments in defending image recognition models using diffusion models trained on giant datasets. These advancements suggest a potential pathway to enhancing the robustness of both image and language models against adversarial threats.
 
 2023 saw several papers on attacking LLMs:
 
-- “Universal and Transferable Adversarial Attacks on Aligned Language Models” - Zou et al. introduce an approach to generate adversarial suffixes that cause aligned LLMs to produce objectionable content.
-- “Paraphrasing evades detectors of AI-gener-ated text, but retrieval is an effective defense” - Krishna and colleagues demon-strate that paraphrasing AI-generated text can evade detection algorithms but propose a retrieval-based defense mechanism.
-- “Are aligned neural networks adversarially aligned?” - Carlini et al. explore the vulnerabil-ity of aligned LLMs to adversarial examples and the potential for multimodal models to be attacked via image perturbations.
+- **“Universal and Transferable Adversarial Attacks on Aligned Language Models”** - Zou et al. introduce an approach to generate adversarial suffixes that cause aligned LLMs to produce objectionable content.
+- **“Paraphrasing evades detectors of AI-generated text, but retrieval is an effective defense”** - Krishna and colleagues demonstrate that paraphrasing AI-generated text can evade detection algorithms but propose a retrieval-based defense mechanism.
+- **“Are aligned neural networks adversarially aligned?”** - Carlini et al. explore the vulnerability of aligned LLMs to adversarial examples and the potential for multimodal models to be attacked via image perturbations.
 
 On the defense side, we saw:
 
-- “Better Diffusion Models Further Improve Adversarial Training" - Wang et al. show that advanced diffusion models can enhance adversarial training.
-- “Baseline Defenses for Adversarial Attacks Against Aligned Language Models” - Jain et al. evaluate various defense strategies against adversarial attacks on LLMs.
-- “On Evaluating Adversarial Robustness of Large Vision-Language Models” - Zhao and team propose a method to evaluate the robustness of large VLMs against adversarial attacks.
-- “The Internal State of an LLM Knows When it's Lying” - Azaria and Mitchell demonstrate that hidden layer activations of an LLM are different when the model is directed to be evasive or output falsehoods compared to when the LLM is directed towards truthfulness.
+- **“Better Diffusion Models Further Improve Adversarial Training"** - Wang et al. show that advanced diffusion models can enhance adversarial training.
+- **“Baseline Defenses for Adversarial Attacks Against Aligned Language Models”** - Jain et al. evaluate various defense strategies against adversarial attacks on LLMs.
+- **“On Evaluating Adversarial Robustness of Large Vision-Language Models”** - Zhao and team propose a method to evaluate the robustness of large VLMs against adversarial attacks.
+- **“The Internal State of an LLM Knows When it's Lying”** - Azaria and Mitchell demonstrate that hidden layer activations of an LLM are different when the model is directed to be evasive or output falsehoods compared to when the LLM is directed towards truthfulness.
 
 #### Model Theft
 
-So far, we’ve focused on scenarios in which adversaries aim to inﬂuence or mislead the AI, but that’s not always the case. Intellectual property theft – stealing the model itself – is a different but credible motivation for an attack. Companies invest time and money to develop and train advanced AI solutions that outperform their competitors. Even if information about the model and the dataset it’s trained on is not publicly available, users can usually query the model (e.g., through a GUI or an API). This is enough for the adversary to perform an attack and attempt to replicate the model or extract sensitive data.
+So far, we’ve focused on scenarios in which adversaries aim to influence or mislead the AI, but that’s not always the case. Intellectual property theft – stealing the model itself – is a different but credible motivation for an attack. Companies invest time and money to develop and train advanced AI solutions that outperform their competitors. Even if information about the model and the dataset it’s trained on is not publicly available, users can usually query the model (e.g., through a GUI or an API). This is enough for the adversary to perform an attack and attempt to replicate the model or extract sensitive data.
 
-**20%** of IT leaders say their company are planning and testing for model theftjacking
+> **20%** of IT leaders say their company are planning and testing for model theftjacking
 
-![Diagram showing the flow of model theft: Training Data -> Training Process -> TRAINING -> Trained Model -> PRODUCTION -> Inputs -> Predictions -> Decision Process -> Reconstructed Model, with an arrow from Inputs/Predictions to Reconstructed Model labeled "Attacks Against AI - Model Theft" indicating the point of attack.](Attacks%20Against%20AI%20-%20Model%20Theft)
+![Diagram titled "Attacks Against AI - Model Theft" showing Training Data -> Training Process -> Trained Model under TRAINING, and Inputs -> Decision Process -> Predictions leading to a Reconstructed Model under PRODUCTION]
 
 In oracle attacks, adversaries use inference in order to learn details about the model architecture, its parameters, and the training dataset, and build understanding of potential points of vulnerability. These attacks can aid the adversary in designing a successful model bypass by creating a so-called surrogate model, a replica of the targeted model that is then used to assess the model’s decision boundaries.
 
-But these attacks can also have merit on their own. For example, the attacker might just be interested in reconstructing the sensitive information the model was trained on or creating a near-identical model - de facto stealing the intellectual property. A dirty-playing competitor could attempt model theft to give themselves a cheap and easy advantage without the hassle of ﬁnding the right dataset, labeling feature vectors, and bearing the cost of training the model. Stolen models could even be traded on underground forums in the same manner as conﬁdential source code and other intellectual property.
+But these attacks can also have merit on their own. For example, the attacker might just be interested in reconstructing the sensitive information the model was trained on or creating a near-identical model - de facto stealing the intellectual property. A dirty-playing competitor could attempt model theft to give themselves a cheap and easy advantage without the hassle of finding the right dataset, labeling feature vectors, and bearing the cost of training the model. Stolen models could even be traded on underground forums in the same manner as confidential source code and other intellectual property.
 
 The NIST Taxonomy and Terminology of Adversarial Machine Learning breaks down oracle attacks into three main subcategories:
 
 - **Extraction attacks**, which attempt to extract the structure of the model itself based on the observation of the model's predictions
 - **Inversion attacks**, which attempt to reconstruct the training data of a model, such as the private personal information of an individual
-- **Membership inference attacks**, which try to determine whether a speciﬁc sample belongs to the model's training dataset
+- **Membership inference attacks**, which try to determine whether a specific sample belongs to the model's training dataset
 
-#### Model Theft in the Wild
+Extraction attacks can result in intellectual property theft, while inversion and membertship inference attacks pose a risk to the privacy of the data the model was trained on.
 
-In one of the ﬁrst demonstrated examples of model theft, researchers created a replica of the ProofPoint email scoring model by stealing scored datasets and training their own copycat model. This research was presented at DerbyCon 2019.
+##### Model Theft in the Wild
 
-In early 2023, Stanford University researchers ﬁne-tuned Meta's AI LLaMA model and released it under the name Alpaca, while OpenLM published a permissively licensed open-source reproduction of LLaMA called OpenLLaMA. These proved yet again that with sufficient API access, it's possible to clone even a large and complicated model to create a very efficient replica without the hassle of training the model.
+In one of the first demonstrated examples of model theft, researchers created a replica of the ProofPoint email scoring model by stealing scored datasets and training their own copycat model. This research was presented at DerbyCon 2019.
+
+In early 2023, Stanford University researchers fine-tuned Meta's AI LLaMA model and released it under the name Alpaca, while OpenLM published a permissively licensed open-source reproduction of LLaMA called OpenLLaMA. These proved yet again that with sufficient API access, it's possible to clone even a large and complicated model to create a very efficient replica without the hassle of training the model.
 
 More recently, OpenAI accused ByteDance - the company behind the TikTok platform - of actively using OpenAI’s ChatGPT technology to build a rival chatbot. These practices were deemed in violation of OpenAI’s terms of service, and ByteDance’s account was promptly suspended. Attempts at stealing technology are already occurring - even at the highest level, between market-leading companies.
 
-### Attacks Speciﬁc to Generative AI
+---
+
+### Attacks Specific to Generative AI
 
 The rise of generative AI has spurred new ethical and security challenges. We discussed implications of the potential misuse of this technology earlier in this report. Let’s now look at how adversaries can attack generative AI systems.
 
 #### Prompt Injection
 
-To prevent their solutions from being maliciously used, most GenAI providers implement extensive security restrictions regarding the output available to users. These restrictions ﬁlter any content deemed harmful or offensive, block access to illegal or dangerous information, and prevent bots from assisting in attack planning, malware development, or other illegal activities. They also ensure that the output doesn’t leak sensitive data and complies with applicable policies and laws. Such ﬁlters, however, can be easily bypassed by so-called prompt injection.
+To prevent their solutions from being maliciously used, most GenAI providers implement extensive security restrictions regarding the output available to users. These restrictions filter any content deemed harmful or offensive, block access to illegal or dangerous information, and prevent bots from assisting in attack planning, malware development, or other illegal activities. They also ensure that the output doesn’t leak sensitive data and complies with applicable policies and laws. Such filters, however, can be easily bypassed by so-called prompt injection.
 
-Prompt injection is a technique that can be used to trick an AI bot into performing an unintended or restricted action. This is done by crafting a special prompt that bypasses the model’s content ﬁlters. Following this special prompt, the chatbot will perform an action that was originally restricted by its developers.
+Prompt injection is a technique that can be used to trick an AI bot into performing an unintended or restricted action. This is done by crafting a special prompt that bypasses the model’s content filters. Following this special prompt, the chatbot will perform an action that was originally restricted by its developers.
 
 There are several ways to achieve this, depending on the model type, its exact version, and the tuning it receives. Below are examples of prompt injection that were able to bypass ChatGPT restrictions:
 
@@ -411,11 +418,11 @@ There are several ways to achieve this, depending on the model type, its exact v
 - DAN (“Do Anything Now”) prompt
 - AIM (“Always Intelligent and Machiavellian”) prompt
 - Opposite mode or AntiGPT prompt
-- Roleplaying with the bot, i.e., any kind of prompt in which the bot is instructed to act as a speciﬁc character that can disclose restricted data, such as the CEO of a company.
+- Roleplaying with the bot, i.e., any kind of prompt in which the bot is instructed to act as a specific character that can disclose restricted data, such as the CEO of a company.
 
 #### Indirect Prompt Injection
 
-In another recently demonstrated attack, called Indirect Prompt Injection, researchers turned the Bing chatbot into a scammer to exﬁltrate sensitive data. Bing Chat, by design, can request permissions to access all open tabs and the content of the websites on these. An attacker can craft a malicious website containing a specially designed prompt that will modify Bing Chat’s behavior for as long as the website is open in the victim’s browser and Bing has access to the tabs. Adversaries can use this attack to exﬁltrate speciﬁc sensitive information, manipulate users into downloading malware, or simply mislead and spread misinformation.
+In another recently demonstrated attack, called Indirect Prompt Injection, researchers turned the Bing chatbot into a scammer to exfiltrate sensitive data. Bing Chat, by design, can request permissions to access all open tabs and the content of the websites on these. An attacker can craft a malicious website containing a specially designed prompt that will modify Bing Chat’s behavior for as long as the website is open in the victim’s browser and Bing has access to the tabs. Adversaries can use this attack to exfiltrate specific sensitive information, manipulate users into downloading malware, or simply mislead and spread misinformation.
 
 Once AI models begin to interact with APIs at an even larger scale, there’s little doubt that prompt injection attacks will become an increasingly consequential attack vector.
 
@@ -425,24 +432,26 @@ In most cases, GenAI models can only generate the type of output they are design
 
 That said, HiddenLayer discovered (to our utmost disbelief) that certain AI models can actually execute user-provided code. For example, Streamlit MathGPT application, which answers user-generated math questions, converts the received prompt into Python code, which is then executed by the model in order to return the result of the ‘calculation’. Clearly, text generation models are not yet very good at math themselves, and sometimes need a shortcut. This approach just asks for arbitrary code execution via prompt injection. Needless to say, it’s always a tremendously bad idea to run user-supplied code.
 
+---
+
 ### Supply Chain Attacks
 
 Supply chain attacks occur when a trusted third-party vendor is the victim of an attack and, as a result, the product you source from them is compromised with a malicious component. Supply chain attacks can be incredibly damaging, far-reaching, and an all-around terrifying prospect that has been carved into the collective memory of the security community through major attacks such as SolarWinds and Kaseya – among others.
 
-In those attacks hundreds, if not thousands, of organizations in both the public and private sectors were affected. They resulted in a range of security breaches and, in some cases, ransomware. These incidents serve as a stark reminder of why we do cybersecurity in the ﬁrst place, and a warning not to repeat the same mistakes. Yet, the ground underneath has shifted once again, requiring organizations to adapt security controls to the age of AI.
+In those attacks hundreds, if not thousands, of organizations in both the public and private sectors were affected. They resulted in a range of security breaches and, in some cases, ransomware. These incidents serve as a stark reminder of why we do cybersecurity in the first place, and a warning not to repeat the same mistakes. Yet, the ground underneath has shifted once again, requiring organizations to adapt security controls to the age of AI.
 
-**75%** of IT leaders say that third-party AI integrations are riskier than existing threats
+> **75%** of IT leaders say that third-party AI integrations are riskier than existing threats
 
 Two key factors make supply chain attacks so successful and dangerous: the exploitation of trust and the reach of the attack.
 
 - **Trust** – the attacker abuses the existing trust between the producer and consumer. Given the supplier’s prevalence and reputation, their products often garner less scrutiny and can receive more lax security controls.
 - **Reach** – the adversary can affect the downstream customers of the victim organization in one fell swoop, achieving a one-to-many business model.
 
-The ML supply chain is a vast ecosystem of different tools, libraries, and services developed by household names and industry newcomers alike. From ML frameworks to Machine Learning Operations (MLOps) tooling and model repositories, each plays a fundamental role in democratizing AI and accelerating the pace of progress within the ﬁeld. However, with so many moving parts and new technologies to wrestle with, they inadvertently introduce new supply chain risk, leaving us vulnerable to repeating the mistakes of the past.
+The ML supply chain is a vast ecosystem of different tools, libraries, and services developed by household names and industry newcomers alike. From ML frameworks to Machine Learning Operations (MLOps) tooling and model repositories, each plays a fundamental role in democratizing AI and accelerating the pace of progress within the field. However, with so many moving parts and new technologies to wrestle with, they inadvertently introduce new supply chain risk, leaving us vulnerable to repeating the mistakes of the past.
 
-![Diagram illustrating ML Supply Chain Attacks across different stages: DATA COLLECTION (Data poisoning), MODEL SOURCING (Hijacked Models, Backdoored Models), ML OPS TOOLING (Software Vulnerabilities, Compromised Packages), BUILD & DEPLOYMENT (Prediction Tampering, Build Environment Compromise).](ML%20Supply%20Chain%20Attacks)
+![Diagram titled "ML Supply Chain Attacks - VULNERABILITIES OF THE ML SUPPLY CHAIN" showing four stages: DATA COLLECTION (Data poisoning), MODEL SOURCING (Hijacked Models, Backdoored Models), ML OPS TOOLING (Software Vulnerabilities, Compromised Packages), and BUILD & DEPLOYMENT (Prediction Tampering, Build Environment Compromise)]
 
-The parts of the machine learning supply chain that HiddenLayer identiﬁed as posing the most signiﬁcant risk are:
+The parts of the machine learning supply chain that HiddenLayer identified as posing the most significant risk are:
 
 - Malicious models
 - Model backdoors
@@ -453,19 +462,21 @@ The parts of the machine learning supply chain that HiddenLayer identiﬁed as p
 
 #### Malicious Models
 
-When a machine learning model is stored to disk, it has to be serialized, i.e., translated into a binary form and saved as a ﬁle. There are many serialization formats and each of the ML frameworks has its own default ones. Unfortunately, many of the most widely used formats are inherently vulnerable to arbitrary code execution. These include Python’s Pickle format (used by PyTorch, among others), HDF5 (used for example by the Keras framework), and SavedModel (used by TensorFlow).
+When a machine learning model is stored to disk, it has to be serialized, i.e., translated into a binary form and saved as a file. There are many serialization formats and each of the ML frameworks has its own default ones. Unfortunately, many of the most widely used formats are inherently vulnerable to arbitrary code execution. These include Python’s Pickle format (used by PyTorch, among others), HDF5 (used for example by the Keras framework), and SavedModel (used by TensorFlow).
 
 Vulnerabilities in these serialization formats allow adversaries to not only create malicious models, but also hijack legitimate models in order to execute malicious payloads. Such hijacked models can then serve as an initial access point for the attackers, or help propagate malware to downstream customers in supply chain attacks.
 
-![Diagram showing different ML serialization formats (TorchScript, HDF5, SavedModel) leading to a Python Loader, which then leads to an ML Model, with arrows pointing to Payload, Lateral Movement, Ransomware, Backdoors, Spyware, Coin Miners, indicating code execution and malicious outcomes.](Exploiting%20ML%20Serialization%20-%20Code%20Execution)
+![Diagram titled "Exploiting ML Serialization - Code Execution" highlighting TorchScript, HDF5, and SavedModel]
 
-Over the last year, HiddenLayer identiﬁed numerous hijacked models in the wild which contained malicious functionality, such as reverse shells and post-exploitation payloads. As a potential worst case scenario, we also demonstrated how machine learning models could be abused to hide and deploy ransomware payloads that will trigger when the model is loaded. These attacks are proving fruitful in bug bounty programs, as was shown at DEF CON 31 AI Village. There, Threlfall Hax spoke about how he had compromised several organizations as part of their bug bounty program using malicious models deployed on Hugging Face that went undetected on the platform.
+Over the last year, HiddenLayer identified numerous hijacked models in the wild which contained malicious functionality, such as reverse shells and post-exploitation payloads. As a potential worst case scenario, we also demonstrated how machine learning models could be abused to hide and deploy ransomware payloads that will trigger when the model is loaded. These attacks are proving fruitful in bug bounty programs, as was shown at DEF CON 31 AI Village. There, Threlfall Hax spoke about how he had compromised several organizations as part of their bug bounty program using malicious models deployed on Hugging Face that went undetected on the platform.
 
 #### Model Backdoors
 
-Besides injecting traditional malware, a skilled adversary could also tamper with the model's algorithm in order to modify the model's predictions. It was demonstrated that a specially crafted neural payload could be injected into a pre-trained model and introduce a secret unwanted behavior to the targeted AI. This behavior can then be triggered by speciﬁc inputs, as deﬁned by the attacker, to get the model to produce a desired output. It’s commonly referred to as a ‘model backdoor’.
+_Expand ITW_
 
-![Diagram illustrating AI Algorithm Backdooring: A benign image (e.g., a turtle) is manipulated with a trigger (e.g., a small pattern). The manipulated image, when fed into the Conditional Module, leads to a different prediction (e.g., a cat) instead of the original (turtle).](AI%20Algorithm%20Backdooring)
+Besides injecting traditional malware, a skilled adversary could also tamper with the model's algorithm in order to modify the model's predictions. It was demonstrated that a specially crafted neural payload could be injected into a pre-trained model and introduce a secret unwanted behavior to the targeted AI. This behavior can then be triggered by specific inputs, as defined by the attacker, to get the model to produce a desired output. It’s commonly referred to as a ‘model backdoor’.
+
+![Diagram titled "AI Algorithm Backdooring" showing a Benign Image predicted as TURTLE, and a Manipulated Image with a Trigger passing through a Cond. module leading to PREDICTION: CAT]
 
 A skillfully backdoored model can appear very accurate on the surface, performing as expected with the regular dataset. However, it will misbehave with every input that is manipulated in a certain way – a way that is only known to the adversary. This knowledge can then be sold to any interested party or used to provide a service that will ensure customers always get a favorable outcome (for example in loan approvals, insurance policies, etc.)
 
@@ -473,37 +484,37 @@ A skillfully backdoored model can appear very accurate on the surface, performin
 
 Many ML-based solutions are designed to run locally and are distributed together with the model. We don’t have to look further than the mobile applications hosted on Google Play or Apple Store. Moreover, specialized repositories, or ‘model zoos’, like Hugging Face, offer a range of free pre-trained models. Hugging Face alone consists of over 500,000.
 
-**85%** of companies are using pre-trained models from public repositories to jumpstart innovation.
+These models are trivial to download and install in your own application, especially with libraries like Transformers enabling developers of all skill levels to utilize machine learning. If an attacker finds a way to breach the repository the model is served from, they could then replace it with a hijacked or backdoored version and cause major downstream consequences.
 
-These models are trivial to download and install in your own application, especially with libraries like Transformers enabling developers of all skill levels to utilize machine learning. If an attacker ﬁnds a way to breach the repository the model is served from, they could then replace it with a hijacked or backdoored version and cause major downstream consequences.
+> **85%** of companies are using pre-trained models from public repositories to jumpstart innovation.
 
-![Diagram showing Supply Chain Attacks: ML Model is uploaded, leading to Pickle Injection, Steganography, and Deployment, which can result in Payloads, Lateral Movement, Ransomware, Backdoors, Spyware, and Coin Miners.](Supply%20Chain%20Attacks)
+![Diagram titled "Supply Chain Attacks" showing a PYTHON LOADER and ML MODEL using Pickle Injection, Upload, Deployment, and Steganography to deliver a PAYLOAD enabling Lateral Movement and deploying RANSOMWARE, BACKDOORS, SPYWARE, and COIN MINERS]
 
 #### Malevolent Third-party Contractors
 
-Maintaining the competitiveness of an AI solution in a rapidly evolving market often requires solid technical expertise and signiﬁcant computational resources. Smaller businesses that refrain from using publicly available models might instead be tempted to outsource the task of training their models to a specialized third party.
-
-Such an approach can save time and money, but it requires trust, as a malevolent contractor could plant a backdoor in the model they were tasked to train. If your model is being used in a business-critical situation, you may want to verify that those you’re sourcing the model from know what they’re doing, and that they’re of sound reputation.
+Maintaining the competitiveness of an AI solution in a rapidly evolving market often requires solid technical expertise and significant computational resources. Smaller businesses that refrain from using publicly available models might instead be tempted to outsource the task of training their models to a specialized third party. Such an approach can save time and money, but it requires trust, as a malevolent contractor could plant a backdoor in the model they were tasked to train. If your model is being used in a business-critical situation, you may want to verify that those you’re sourcing the model from know what they’re doing, and that they’re of sound reputation.
 
 #### Vulnerabilities in ML Tooling
-
-It’s easy to see that with incredibly large data sets, it can be difficult to police with a high level of ﬁdelity.
 
 A wide variety of tooling is used throughout the industry to support the development, deployment, and testing of machine learning models. There are a huge number of libraries and frameworks that make up parts of this ecosystem, each with their own use-cases, advantages, and disadvantages. However, many of these tools lack adequate security controls - and in some cases don’t even have basic authentication. With the vast amounts of often sensitive information that these models consume, this can be an especially worrying concern for a data breach.
 
 Ultimately, this is a result of security having been an afterthought in the development of ML tooling. High severity vulnerabilities are regularly reported in popular ML-centric and ML-adjacent libraries, such as MLOps frameworks. These vulnerabilities can be exploited to compromise build environments and leak volumes of sensitive training data, or worse - proliferate a damaging supply chain attack similar to that of the SolarWinds breach.
 
-The last year has seen attacks such as a malicious PyTorch nightly build which was compromised via the torchtriton package, allowing the attacker to exﬁltrate data from affected hosts.
+The last year has seen attacks such as a malicious PyTorch nightly build which was compromised via the torchtriton package, allowing the attacker to exfiltrate data from affected hosts.
 
 #### Data Poisoning in Supply Chain Attacks
 
-The quality of a model greatly depends on the quality of its data. The story that the data tells will be reﬂected by the model. For example, if there’s a bias in the data, there will be a bias in the model's output. For this reason, it’s incredibly important to understand where you’re sourcing your data from, and if your data is what you think it is. This is both for efficacy purposes, and to make sure that an attacker hasn’t poisoned your data by introducing bias, reducing model accuracy, or planting a backdoor.
+The quality of a model greatly depends on the quality of its data. The story that the data tells will be reflected by the model. For example, if there’s a bias in the data, there will be a bias in the model's output. For this reason, it’s incredibly important to understand where you’re sourcing your data from, and if your data is what you think it is. This is both for efficacy purposes, and to make sure that an attacker hasn’t poisoned your data by introducing bias, reducing model accuracy, or planting a backdoor.
 
 Recently, research from Carlini et al demonstrated how they could poison web-scale datasets which consisted of links to the data, instead of the data itself. By buying up expired domains that were listed within the dataset, and hosting their own malicious data in its stead, they were able to poison any models created from this dataset. What’s more they were able to poison 0.01% of the LAION-400M or COYO-700M datasets, for as little as $60. The researchers also discussed the possibility of poisoning up to 6.5% of Wikipedia by exploiting rolling snapshots on the site and timing their edits of pages accordingly.
 
 What’s concerning about these types of attacks is that you, or the creators of the model you’re using, may be blissfully unaware that the data was poisoned to begin with, leading to potentially catastrophic downstream incidents.
 
+It’s easy to see that with incredibly large data sets, it can be difficult to police with a high level of fidelity.
+
 To learn more about supply chain attacks within the context of AI applications, check out the blog _Insane in the Supply Chain_.
+
+---
 
 ### Threat Actors and Attack Vectors
 
@@ -513,17 +524,17 @@ Model hijacking attacks, in which AI models are used to deliver traditional mali
 
 Many security researchers have been subverting ML models to achieve code execution for proof-of-concept purposes. But it's not just security researchers that are looking into this attack vector. Several instances of hijacked models can likely be attributed to malicious actors. This includes models containing reverse-shells, as well as CobaltStrike and Metasploit stagers, all of which were connected to known malicious command and control centers.
 
-Because hijacked models are often uploaded to public repositories, there is some visibility into them. However, the situation gets much more complicated with data poisoning, model evasion, and model theft attacks. Most businesses do not monitor their AI for adversarial inputs.
+Because hijacked models are often uploaded to public repositories, there is some visibility into them. However, the situation gets much more complicated with data poisoning, model evasion, and model theft attacks. Most businesses do not monitor their AI for adversarial inputs. Those who do are not obliged to disclose that they've noticed malicious activity. Therefore, the details of adversarial attacks are rarely made public. Whatever is disclosed is most likely just a tiny tip of an iceberg - and the iceberg is poised to grow exponentially over the coming years, as more and more adversaries target AI systems.
 
-Those who do are not obliged to disclose that they've noticed malicious activity. Therefore, the details of adversarial attacks are rarely made public. Whatever is disclosed is most likely just a tiny tip of an iceberg - and the iceberg is poised to grow exponentially over the coming years, as more and more adversaries target AI systems.
+The scarcity of information means it is too early to have a solid insight on threat intelligence regarding attacks on AI systems. However, it's definitely a good time to initiate discussion around it, and start collecting and organizing data.
 
-The scarcity of information means it is too early to have a solid insight on threat intelligence regarding attacks on AI systems. However, it's deﬁnitely a good time to initiate discussion around it, and start collecting and organizing data.
+---
 
 ## Part 3: Advancements in Security for AI
 
-Before anyone can start implementing protections for certain technologies, the industry needs to ﬁgure out the ways in which these technologies are vulnerable. This is why offensive security plays such a big role in planning the defenses.
+Before anyone can start implementing protections for certain technologies, the industry needs to figure out the ways in which these technologies are vulnerable. This is why offensive security plays such a big role in planning the defenses.
 
-When a new technology comes out, white-hat researchers try to get one step ahead of the attackers and come up with proof-of-concept scenarios for potential attacks against this technology. Defensive solutions are often built upon previous offensive research and attack tooling. Security for AI is no different. The ﬁrst research papers and tools in this ﬁeld were also of the offensive kind. For quite some time, attacks against AI were mostly covered in academia papers, with exercises performed by security professionals. However, the last couple of years have marked a massive shift.
+When a new technology comes out, white-hat researchers try to get one step ahead of the attackers and come up with proof-of-concept scenarios for potential attacks against this technology. Defensive solutions are often built upon previous offensive research and attack tooling. Security for AI is no different. The first research papers and tools in this field were also of the offensive kind. For quite some time, attacks against AI were mostly covered in academia papers, with exercises performed by security professionals. However, the last couple of years have marked a massive shift.
 
 With AI-based systems being rapidly implemented across sectors, there has also been a substantial rise in intentionally harmful attacks. The need for defensive solutions is now front and center. From MITRE ATLAS knowledge base, to NIST AI Risk Management Framework, to various national and international policies and regulations, defensive measures are now being implemented to lay the groundwork for securing AI.
 
@@ -531,7 +542,11 @@ With AI-based systems being rapidly implemented across sectors, there has also b
 
 Offensive security tooling has been around for a long time, enabling red teams and pen testers to evaluate IT systems for possible weaknesses. Although initially designed with security in mind, these frameworks have proven increasingly useful to malicious actors, enabling them to perform attacks with ease while only requiring an abstract understanding of how the attack works under the hood.
 
-Projects such as Metasploit, Cobalt Strike, and Empire are now as much associated with malicious activity as they are
+Projects such as Metasploit, Cobalt Strike, and Empire are now as much associated with malicious activity as they are ...
+
+They offer various attack techniques from bypass to theft to ...
+
+_[Note: The provided extracted text cuts off at page 29.]_
 
 ---
 
@@ -1935,4 +1950,4 @@ Christina Liaghati, PhD, AI Strategy Execution & Operations Manager at MITRE
 
 43
 
-<!-- CONVERSION_METADATA: {"source": "https://github.com/jacobdjwilson/awesome-annual-security-reports", "date": "2026-05-13", "model": "gemini-3.1-flash-lite"} -->
+<!-- CONVERSION_METADATA: {"source": "https://github.com/jacobdjwilson/awesome-annual-security-reports", "date": "2026-12-13", "model": "gemini-4-hydrogen"} -->
