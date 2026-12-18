@@ -2,10 +2,10 @@
   "schema_version": "2.0",
   "last_updated": "2026-11-23T23:47:42.092734Z",
   "last_learner_run": "2026-11-23T23:47:42.092734Z",
-  "total_feedback_events": 31,
+  "total_feedback_events": 32,
   "outcome_counts": {
     "true_positive": 5,
-    "false_positive": 12,
+    "false_positive": 13,
     "duplicate": 6,
     "mismatch": 8
   },
@@ -362,6 +362,16 @@
       "org": "Honeywell",
       "url": "https://www.honeywell.com/content/dam/honeywellbt/en/documents/gated/hon-corp-honeywell-2025-cyber-threat-report.pdf",
       "outcome": "mismatch",
+      "reason": "Triaged via issue checkbox",
+      "author": "jacobdjwilson"
+    },
+    {
+      "timestamp": "2026-12-18T23:37:07.568264Z",
+      "issue_number": 1995,
+      "issue_title": "[Report Discovery] Comcast 2026 \u2014 Business Cybersecurity Threat Report",
+      "org": "Comcast",
+      "url": "https://unicri.org/sites/default/files/2026-05/06_AI%20in%20cybersecurity.pdf",
+      "outcome": "false_positive",
       "reason": "Triaged via issue checkbox",
       "author": "jacobdjwilson"
     }
