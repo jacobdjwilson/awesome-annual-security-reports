@@ -2,12 +2,12 @@
   "schema_version": "2.0",
   "last_updated": "2026-11-23T23:47:42.092734Z",
   "last_learner_run": "2026-11-23T23:47:42.092734Z",
-  "total_feedback_events": 30,
+  "total_feedback_events": 31,
   "outcome_counts": {
     "true_positive": 5,
     "false_positive": 12,
     "duplicate": 6,
-    "mismatch": 7
+    "mismatch": 8
   },
   "triage_log": [],
   "url_fingerprints": {
@@ -352,6 +352,16 @@
       "org": "Hughes",
       "url": "https://www.hughes.com/wp-content/uploads/2026/02/Understanding-SASE-A-Strategic-Guide-for-IT-Leaders.pdf",
       "outcome": "true_positive",
+      "reason": "Triaged via issue checkbox",
+      "author": "jacobdjwilson"
+    },
+    {
+      "timestamp": "2026-12-18T23:28:22.924227Z",
+      "issue_number": 1991,
+      "issue_title": "[Report Discovery] Honeywell 2026 \u2014 Cyber Threat Report",
+      "org": "Honeywell",
+      "url": "https://www.honeywell.com/content/dam/honeywellbt/en/documents/gated/hon-corp-honeywell-2025-cyber-threat-report.pdf",
+      "outcome": "mismatch",
       "reason": "Triaged via issue checkbox",
       "author": "jacobdjwilson"
     }
