@@ -1,34 +1,35 @@
-Global State of Authentication Survey 2025
+# Global State of Authentication Survey 2025
+
+**Perceptions Vs. Reality: Gaps In Authentication Security**
+
+_Insights by Yubico_
 
 ## Table of Contents
+
 - [Introduction](#introduction)
-  - [Executive Summary](#executive-summary)
 - [I. The New Cyber Landscape](#i-the-new-cyber-landscape)
   - [A Global Cybersecurity Wake-Up Call](#a-global-cybersecurity-wake-up-call)
-  - [Inconsistent Authentication](#inconsistent-authentication)
-  - [Perceptions vs. Reality](#perceptions-vs.-reality)
+  - [Perceptions vs. Reality](#perceptions-vs-reality)
   - [Personal Habits Jeopardize Enterprise Security](#personal-habits-jeopardize-enterprise-security)
   - [United States Spotlight](#united-states-spotlight)
   - [AI Has Supercharged Cyber Attacks](#ai-has-supercharged-cyber-attacks)
   - [Blurred Lines Between Human and AI Communication](#blurred-lines-between-human-and-ai-communication)
 - [II. Solutions: The Path to Building Cyber Resilience](#ii-solutions-the-path-to-building-cyber-resilience)
-  - [Knowledge is the First Line of Defense](#knowledge-is-the-first-line-of-defense)
-  - [Effective Education Strategies](#effective-education-strategies)
+  - [Knowledge As the First Line of Defense](#knowledge-is-the-first-line-of-defense)
   - [Closing the Gap on MFA Adoption](#closing-the-gap-on-mfa-adoption)
   - [The Case for Hardware Security Keys](#the-case-for-hardware-security-keys)
 - [Conclusion](#conclusion)
 - [About Yubico](#about-yubico)
-  - [Methodology](#methodology)
 
 ---
 
-## Introduction
+# Introduction
 
 Cybersecurity threats present an ever-evolving danger to enterprises of all sizes, but many organizations are slow to react to new and emerging risks. Indeed, many employees and companies now believe that legacy security protocols are as effective today as they were months or even years ago. Unfortunately, this perception does not match reality.
 
-Rising threats from artificial intelligence (AI) -powered attacks, combined with outdated cybersecurity guidelines and high-risk employee habits, have left countless organizations vulnerable to security breaches. Yubico’s survey explored individuals’ cybersecurity habits in both their workplace and personal lives. It also examined the dangers of weak security practices and evaluated the growing concerns around emerging technologies like AI and their implications for both organizational and individual security.
+Rising threats from artificial intelligence (AI)-powered attacks, combined with outdated cybersecurity guidelines and high-risk employee habits, have left countless organizations vulnerable to security breaches. Yubico’s survey explored individuals’ cybersecurity habits in both their workplace and personal lives. It also examined the dangers of weak security practices and evaluated the growing concerns around emerging technologies like AI and their implications for both organizational and individual security.
 
-### Executive Summary
+## Executive Summary
 
 Yubico commissioned a global survey of 18,000 employed adults from Australia, India, Japan, France, Germany, Singapore, Sweden, the United Kingdom, and the United States, revealing fundamental failings in organizational security, driven by a misalignment between what employees and their companies perceive as secure and the reality of their vulnerability to modern cyber threats.
 
@@ -38,11 +39,14 @@ Perhaps more telling, personal security habits are undermining protection protoc
 
 The rapid growth and adoption of AI by bad actors has dramatically quickened the pace at which new threats emerge. Our findings indicate that those surveyed are aware of this new reality, with 76% concerned that their accounts are now at a much higher risk of attack — a large increase over the 58% that felt this way in a similar 2024 report.
 
-![Infographic showing 18,000+ survey responses across 9 countries]
+- **18,000+** responses
+- **9** countries
 
-## I. The New Cyber Landscape
+---
 
-### A Global Cybersecurity Wake-Up Call
+# I. The New Cyber Landscape
+
+## A Global Cybersecurity Wake-Up Call
 
 Our research finds that 4 in 10 (40%) employees have never received training on cybersecurity in any form. Furthermore, 44% of companies wait longer than 3-5 months to update their cybersecurity policies.
 
@@ -56,9 +60,18 @@ Further complicating the risk profile of modern enterprise systems is how they i
 
 Perhaps more eye-opening, 62% of organizations still rely primarily on username/password credentials despite the vast evidence that this outdated technology is increasingly vulnerable. Another 44% of companies utilize SMS-based one-time passwords (OTPs), which are susceptible to SIM swapping attacks and social engineering that, thanks to AI, is now more sophisticated.
 
-![Bar chart showing company authentication methods: Username and password (62%), Mobile SMS based authentication (44%), Mobile TOTP/push authenticator application (39%), Synced passkey (33%), Device-bound passkey (33%), None of the above (1%)]
+**Which forms of authentication does your company use across different applications/programs used by the company?**
 
-### Perceptions vs. Reality
+![Chart showing forms of authentication companies use across different applications and programs](Chart)
+
+- **1%** None of the above
+- **33%** Synced passkey (e.g. cloud-based passkeys from cloud providers and platforms)
+- **62%** Username and password
+- **33%** Device-bound passkey (e.g. hardware security keys)
+- **39%** Mobile TOTP/push authenticator application
+- **44%** Mobile SMS based authentication
+
+## Perceptions vs. Reality
 
 Our findings show that employees consistently underestimate risks to their secure login information and overestimate the capabilities of the systems meant to protect them.
 
@@ -66,13 +79,19 @@ In our research, SMS authentication was perceived to be the most secure method b
 
 Device-bound passkeys, like those on hardware security keys, were perceived as the most secure by just 30% of respondents, despite being highly effective against a variety of attack types. These misconceptions influence both individual security choices as well as overarching organizational policies, increasing vulnerability across an entire enterprise.
 
+Despite these vulnerabilities, 84% of respondents whose companies’ security measures differ based on role still believe their company’s cybersecurity is as secure as it needs to be, showing misplaced confidence as all levels of an organization need to be treated the same for cybersecurity tools to be effective.
+
 > Despite vulnerabilities, 84% of respondents whose companies’ security measures differ based on role and requirement still believe their company’s cybersecurity is as secure as it needs to be, showing overconfidence.
+>
+> **84%** still believe their company’s cybersecurity is as secure as it needs to be
 
-![Bar chart showing perceived most secure authentication methods: SMS authentication (41%), Mobile TOTP/push authenticator application (33%), Passwords (26%), Device-bound passkey (30%)]
+### What is the most secure method of authentication?
 
-> Hardware security keys are widely regarded as the most secure form of authentication. These small, physical devices must be in your possession to verify your identity–making them highly effective at preventing phishing attacks and identity theft. Device-bound passkeys, a type stored on a hardware security key, are considered the “gold standard.”
+![Graphic highlighting hardware security keys as the most secure method of authentication](Graphic)
 
-### Personal Habits Jeopardize Enterprise Security
+Hardware security keys are widely regarded as the most secure form of authentication. These small, physical devices must be in your possession to verify your identity–making them highly effective at preventing phishing attacks and identity theft. Device-bound passkeys, a type stored on a hardware security key, are considered the “gold standard.”
+
+## Personal Habits Jeopardize Enterprise Security
 
 The line between personal and professional lives is increasingly blurred, and the cybersecurity habits of workers at home can quickly create risks for employers. Our findings reveal a strong overlap between personal and professional device usage, with 40% of employees utilizing their work devices to check personal email accounts and an equally troubling 40% accessing their work email from their personal devices. These habits create multiple pathways for attackers to breach professional accounts without directly attacking a corporate target.
 
@@ -82,11 +101,21 @@ Unsurprisingly, personal authentication habits closely resemble the trends obser
 
 > Employees use personal devices for work and work devices for personal activities, turning a personal security misstep into a potential enterprise vulnerability. Personal and professional cybersecurity hygiene should go hand in hand, and be a benefit to each other.”
 >
-> Ronnie Manning, chief brand advocate, Yubico
+> — _Ronnie Manning, chief brand advocate, Yubico_
 
-![Bar chart showing personal account authentication methods: Username and password (60%), Mobile SMS based authentication (36%), Password manager (23%), Mobile TOTP/push authenticator application (22%), Synced passkey (15%), Device-bound passkey (14%), None of the above (3%)]
+**How do you authenticate/login to your personal accounts?**
 
-### United States Spotlight
+![Chart showing authentication methods used to log in to personal accounts](Chart)
+
+- **3%** None of the above
+- **15%** Synced passkey (e.g. cloud-based passkeys from cloud providers and platforms)
+- **14%** Device-bound passkey (e.g. hardware security keys)
+- **60%** Username and password
+- **22%** Mobile TOTP/push authenticator application
+- **36%** Mobile SMS based authentication
+- **23%** Password manager
+
+## United States Spotlight
 
 The United States’ cybersecurity landscape reveals both progress and significant challenges in enterprise authentication.
 
@@ -96,13 +125,19 @@ However, any technological advantage is undermined by inconsistent authenticatio
 
 Perhaps even more notable, 58% of US employees use personal devices for work accounts — a nearly 10% increase over the global average.
 
-![Bar chart showing types of passkeys used by US respondents: A synced, cloud-based passkey (67%), A hardware passkey (33%), I don’t remember (13%)]
+**What types of passkeys have you used?**
 
-> Confidence in advanced authentication methods is growing:
->
-> In the US, 34% of respondents now believe device bound passkeys are the most secure authentication methods, up from 18% in 2024, an 18-point increase.
+![Chart showing types of passkeys used by respondents](Chart)
 
-### AI Has Supercharged Cyber Attacks
+- **13%** I don’t remember
+- **33%** A hardware passkey (e.g. a YubiKey)
+- **67%** A synced, cloud-based passkey (e.g. iCloud keychain passkeys, google password manager passkeys, Windows Hello passkeys)
+
+### Confidence in advanced authentication methods is growing:
+
+In the US, 34% of respondents now believe device bound passkeys are the most secure authentication methods, up from 18% in 2024, an 18-point increase.
+
+## AI Has Supercharged Cyber Attacks
 
 AI allows an individual to do more in a shorter amount of time. While it has positive features within the workplace, such as productivity and growth, it has also transformed the threat landscape. The barrier to conducting sophisticated attacks is now dramatically lower, and AI-powered tools provide even unskilled attackers with the ability to inflict considerable damage.
 
@@ -114,9 +149,9 @@ Encouragingly, 76% of those surveyed expressed concern about AI impacting the se
 
 > AI is actively rewriting the rules of cybercrime, making it easier for bad actors to launch sophisticated and highly targeted attacks. Organizations that utilize basic authentication methods like passwords and SMS are going to find themselves behind the curve. It’s clear that the time is now for companies to modernize and adopt security methods that are proven against today’s threats.”
 >
-> Ronnie Manning, chief brand advocate, Yubico
+> — _Ronnie Manning, chief brand advocate, Yubico_
 
-### Blurred Lines Between Human and AI Communication
+## Blurred Lines Between Human and AI Communication
 
 One of the key threats AI poses in the realm of cybersecurity is its uncanny ability to mimic human communication patterns. This unsettling capability negates one of the most efficient ways of filtering out phishing attacks: Identifying suspicious or unusual dialogue.
 
@@ -126,11 +161,36 @@ Our data shows that most individuals also struggle to differentiate between huma
 
 However, these results were not uniform across all age groups. Younger generations demonstrated a greater ability to correctly identify human writing, suggesting that individuals who have grown up around this type of technology are more likely to intuitively know the difference.
 
-![Examples of human-written and AI-generated phishing emails, highlighting subtle differences in tone and phrasing]
+### Human email
 
-## II. Solutions: The Path to Building Cyber Resilience
+> Hi [NAME],
+>
+> To keep our network secure, we ask that all users reset their login credentials for our project management system every 90 days. Your login is due to expire soon, so please use the link below to reset your credentials — let us know if you have any issues.
+>
+> [https://link/example.com](https://link/example.com)
+>
+> Thank you,  
+> [NAME]  
+> Company administrator
 
-### Knowledge is the First Line of Defense
+### AI email
+
+> Hi [NAME],
+>
+> Just a quick heads-up: your login for the company’s project management system has expired (we reset them every 90 days). To keep things secure, we ask that you set up a new login. You can do that by clicking the link below:  
+> [https://link/example.com](https://link/example.com)
+>
+> Reach out if you have any trouble.
+>
+> Best,  
+> [NAME]  
+> Company administrator
+
+---
+
+# II. Solutions: The Path to Building Cyber Resilience
+
+## Knowledge is the First Line of Defense
 
 Effective cybersecurity demands a multi-pronged approach. Technology alone is ineffective without the knowledge employees need to protect both themselves and their organization. Our findings suggest significant gaps in broad cybersecurity education that demand attention in order to resist modern threats.
 
@@ -146,9 +206,9 @@ Educational programs must emphasize the importance of both professional and pers
 
 > Employers must dispel the myth that cybersecurity is only for the tech-savvy. With the right knowledge and tools, every single person in the organization can, and should, contribute to a safe online ecosystem.”
 >
-> Yubico Spokesperson
+> — _Yubico Spokesperson_
 
-### Closing the Gap on MFA Adoption
+## Closing the Gap on MFA Adoption
 
 Our data shows positive momentum for MFA, suggesting people and organizations are open to learning more, ultimately leading to a higher adoption rate. With younger generations like Gen Z (71%) and Millennials (68%) demonstrating higher adoption rates for their personal accounts, it’s likely that MFA adoption will continue to grow organically, but organizations should not wait for this inevitability and should instead push for widespread buy-in.
 
@@ -156,13 +216,18 @@ Global variations in adoption rates provide additional insight into effective im
 
 It is essential for organizations to work toward eliminating barriers to MFA adoption as a first step. Companies should provide user-friendly tools, easy-to-understand guidance, and continuous support and troubleshooting. The goal should be to make MFA options convenient and streamlined, not just mandate their use.
 
-![Pie chart showing MFA adoption for personal email: Yes (71%), No (29%)]
+**Do you have multi-factor authentication (MFA) enabled for your personal email?**
 
-> What Prevents Users from Adopting MFA?
->
-> Among those who don’t use MFA, the top reasons include lack of familiarity (40%), feeling they don’t have the technical know-how (24%), thinking it takes too much time (22%), and believing it’s too expensive (9%).
+![Chart showing percentage of respondents with MFA enabled for personal email](Chart)
 
-### The Case for Hardware Security Keys
+- **29%** No
+- **71%** Yes
+
+### What Prevents Users from Adopting MFA?
+
+Among those who don’t use MFA, the top reasons include lack of familiarity (40%), feeling they don’t have the technical know-how (24%), thinking it takes too much time (22%), and believing it’s too expensive (9%).
+
+## The Case for Hardware Security Keys
 
 In the modern threat environment, complete with AI-boosted phishing efforts and powerful social engineering techniques, hardware security keys with passkeys provide a robust defense. They offer phishing-resistant authentication that requires physical possession of the key as well as interaction from the user.
 
@@ -174,11 +239,13 @@ Despite being the most phishing-resistant effective tool available today, just 1
 
 Just as with adoption of any new technology, implementing hardware security keys requires planning and user support, but the benefits dramatically outweigh both the initial investment and any training that may be required. The successful deployment of hardware security keys typically results in significant ROI, a precipitous drop-off of account incidents, reduced technical support, and improves user confidence and peace of mind as a whole.
 
-> Generational trends
->
-> Generational trends offer optimism for increased adoption, with Millennials (20%) and Gen Z (19%) leading the way in MFA use within corporate environments.
+### Generational trends
 
-## Conclusion
+Generational trends offer optimism for increased adoption, with Millennials (20%) and Gen Z (19%) leading the way in MFA use within corporate environments.
+
+---
+
+# Conclusion
 
 Today’s cybersecurity landscape is faster-moving and more fraught with threats than ever before. The expectation is that legacy approaches should be enough, but the reality is that AI-enhanced attacks and basic MFA practices can leave many organizations dangerously exposed. Reliance on weak authentication methods, inconsistent employee training, and fragmented security policies has created a gap between what companies believe protects them and what actually works.
 
@@ -188,7 +255,9 @@ Generational trends give us a reason to be optimistic about the future, with you
 
 The way forward for organizations is clear: Embrace integrated approaches with proven technologies that offer true protection against cyber attacks. By taking decisive action today, companies can close the gap between expectation and reality and create a future where security is a shared strength rather than a persistent vulnerability.
 
-## About Yubico
+---
+
+# About Yubico
 
 Yubico (Nasdaq Stockholm: YUBICO) is a modern cybersecurity company on a mission to make the internet safer for everyone. As the inventor of the YubiKey, we set the gold standard for modern phishing-resistant, hardware-backed authentication, stopping account takeovers and making secure login simple.
 
@@ -198,10 +267,10 @@ Trusted by the world’s most security-conscious brands, governments, and instit
 
 We believe strong security should never be out of reach. Through our philanthropic initiative, Secure it Forward, we donate YubiKeys to nonprofits supporting at-risk communities.
 
-Dual-headquartered in Stockholm, Sweden and Santa Clara, California, Yubico is proud to be recognized as one of TIME’s 100 Most Influential Companies and Fast Company’s Most Innovative Companies. Learn more at www.yubico.com.
+Dual-headquartered in Stockholm, Sweden and Santa Clara, California, Yubico is proud to be recognized as one of TIME’s 100 Most Influential Companies and Fast Company’s Most Innovative Companies. Learn more at [www.yubico.com](https://www.yubico.com).
 
-### Methodology
+## Methodology
 
 Talker Research surveyed 2,000 employed adults from the United States, United Kingdom, Australia, India, Japan, Singapore, France, Germany, and Sweden. The survey was commissioned by Yubico and administered online between August 15 and August 27, 2025.
 
-<!-- CONVERSION_METADATA: {"source": "https://github.com/jacobdjwilson/awesome-annual-security-reports", "date": "2026-05-12", "model": "gemini-3.1-flash-lite-preview"} -->
+<!-- CONVERSION_METADATA: {"source": "https://github.com/jacobdjwilson/awesome-annual-security-reports", "date": "2026-12-12", "model": "gemini-4-hydrogen"} -->

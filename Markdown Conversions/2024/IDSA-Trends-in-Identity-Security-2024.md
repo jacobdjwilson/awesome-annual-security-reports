@@ -1,18 +1,20 @@
-# 2024 Trends in Identity Security
+# Trends in Identity Security (2024)
 
-**Organization:** IDSA  
-**Report Title:** Trends in Identity Security  
-**Year:** 2024  
-**Source:** [idsalliance.org](https://idsalliance.org)
+**A Survey of IT Security and Identity Professionals**
+
+_Research_ | [idsalliance.org](https://idsalliance.org)
 
 ## Table of Contents
+
 - [Introduction](#introduction)
 - [The State of Identity and Security in 2024](#the-state-of-identity-and-security-in-2024)
 - [Ongoing Challenges of Identity Security](#ongoing-challenges-of-identity-security)
-- [How 2024 Trends Are Impacting Identity](#how-2024-trends-are-impacting-identity)
+- [How 2024 Trends Are Impacting Identity Security](#how-2024-trends-are-impacting-identity-security)
 - [Security Outcomes Remain A Work In Progress](#security-outcomes-remain-a-work-in-progress)
 - [Prioritize Securing Identities With IDSA](#prioritize-securing-identities-with-idsa)
 - [Goals & Methodology](#goals--methodology)
+- [About Dimensional Research](#about-dimensional-research)
+- [About IDSA](#about-idsa)
 
 ---
 
@@ -30,15 +32,13 @@ Let’s start by exploring the state of identity and security and then dig into 
 
 Our research found that 22% of businesses see managing and securing digital identities as the number one priority of their security program, up from 17% in 2023. More than half of respondents (51%) said they now see it as a top three priority, and another 18% see security digital identity as a top five priority. Only 2% of businesses don’t see securing identities as a top 10 priority. This trend of increasing priority is a positive sign of the recognition of the importance of identity.
 
-![Chart showing the increase in priority of identity security]
-
 The increased focus on security digital identities is not surprising given the emergence of identity sprawl. Over half (57%) of the respondents consider managing identity sprawl a major focus. This increase in digital identities comes with the cost of increases in cyber-attacks targeting them.
 
 The most significant reason behind this increase was phishing at 69%, up from 62% in 2023. Coming in at a distant second was stolen credentials, also increased from 2023. As indicated in the chart below, a large variety of attacks accounted for around one-quarter to one-third of incidents experienced.
 
-![Chart showing types of identity-related attacks]
+Employee behavior continues to affect identity-related incidents. Most organizations are concerned about employees using corporate credentials for social media.
 
-Employee behavior continues to affect identity-related incidents. Most organizations are concerned about employees using corporate credentials for social media. 84% of identity stakeholders said incidents directly impacted their business. This is a notable increase from 68% in 2023. The most significant impact, seeing a measurable rise this year, was distracting from core business (52%), followed by the cost of recovering from the breach.
+84% of identity stakeholders said incidents directly impacted their business. This is a notable increase from 68% in 2023. The most significant impact, seeing a measurable rise this year, was distracting from core business (52%), followed by the cost of recovering from the breach.
 
 This dropped from number one last year yet increased from 33% to 47%. Close behind and keeping third place is the negative impact on the company’s reputation with a whopping increase from 25% to 45%. We should not ignore the creeping increase in customer attrition from identity-related incidents, up to 24%.
 
@@ -52,7 +52,7 @@ Tied to the 34% of respondents that indicate “not enough people,” the top tw
 
 An increased majority of identity stakeholders (69%) said their company’s security identity capabilities were well managed, and 8% continue to say they were optimal. Less than one quarter (22%) only believe their company has basic security identity capabilities.
 
-## How 2024 Trends Are Impacting Identity
+## How 2024 Trends Are Impacting Identity Security
 
 The study found that the majority of businesses (89%) are somewhat or very concerned that new privacy regulations will impact their identity security. This is consistent with last year and may be why cyber insurance for identity-related incidents remains consistent, with 52% of businesses having already invested and 29% planning to, similar to last year.
 
@@ -78,8 +78,9 @@ Securing digital identities is a critical priority for organizations across all 
 
 More involvement and investment from senior leadership teams continue to be required to help businesses address these threats. Companies must also address the complexity of their systems and technology architectures and gain access to security expertise and standards to help them better manage their risk. To do that, security teams need to ensure they have the right processes, tools, technologies, and communication to discover and mitigate identity security threats as quickly as possible.
 
-Find out more about the trends in identity security.
-Visit [www.idsalliance.org](http://www.idsalliance.org)
+> Find out more about the trends in identity security.
+>
+> visit [www.idsalliance.org](https://www.idsalliance.org)
 
 ## Goals & Methodology
 
@@ -89,16 +90,24 @@ Independent sources of security and identity professionals in the United States 
 
 A total of 521 qualified individuals completed the survey. All were directly responsible for IT security or identities at a company with more than 1,000 employees and were very knowledgeable about both IT security and identities.
 
----
+## About Dimensional Research
 
-### About Dimensional Research
 Dimensional Research® provides practical market research to help technology companies make their customers more successful. Our researchers are experts in the people, processes, and technology of corporate IT. We understand how technology organizations operate to meet the needs of their business stakeholders. We partner with our clients to deliver actionable information that reduces risks, increases customer satisfaction, and grows the business.
 
-For more information, visit [dimensionalresearch.com](http://dimensionalresearch.com).
+For more information, visit [dimensionalresearch.com](https://dimensionalresearch.com).
 
-### About IDSA
+## About IDSA
+
 The IDSA is a group of identity and security vendors, solution providers, and practitioners that acts as an independent source of thought leadership, expertise, and practical guidance on identity-centric approaches to security for technology professionals. The IDSA is a non-profit that facilitates community collaboration to help organizations reduce risk by providing education, best practices, and resources.
 
-For more information on the Identity Security Alliance and how to become a member, visit [www.idsalliance.org](http://www.idsalliance.org).
+For more information on the Identity Security Alliance and how to become a member, visit [www.idsalliance.org](https://www.idsalliance.org).
 
-<!-- CONVERSION_METADATA: {"source": "https://github.com/jacobdjwilson/awesome-annual-security-reports", "date": "2026-05-14", "model": "gemini-3.1-flash-lite"} -->
+---
+
+_Limited for distribution by Identity Defined Security Alliance members only._
+
+_Portions of this document may be reproduced with the following attribution: Identity Defined Security Alliance, [www.idsalliance.org](https://www.idsalliance.org)._
+
+Copyright © 2024, IDSA | 2024 Trends | Research
+
+<!-- CONVERSION_METADATA: {"source": "https://github.com/jacobdjwilson/awesome-annual-security-reports", "date": "2026-12-13", "model": "gemini-4-hydrogen"} -->
