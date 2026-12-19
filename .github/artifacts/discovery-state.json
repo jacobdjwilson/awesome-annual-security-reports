@@ -1,7 +1,7 @@
 {
   "_comment": "Deterministic discovery runtime state persisted by report-discovery.yml and issue-triage.yml. Tracks seen URLs, human-rejected URLs, closed series/years, and per-series check dates to prevent repeat suggestions without an ML feedback loop.",
   "schema_version": "1.0",
-  "last_updated": "2026-12-18T23:37:07.568264Z",
+  "last_updated": "2026-12-19T00:53:41.111761Z",
   "seen_urls": {
     "cee9891e66981b0c": {
       "url": "https://ijsra.net/sites/default/files/fulltext_pdf/IJSRA-2026-1164.pdf",
@@ -354,5 +354,7 @@
     }
   },
   "closed_series_years": {},
-  "last_checked": {}
+  "last_checked": {
+    "Accenture-State-of-Cybersecurity": "2026-12-19"
+  }
 }
