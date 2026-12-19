@@ -95,6 +95,11 @@ def main() -> int:
                 f.write(f"vt_clean={parse('DISCOVERY_VT_CLEAN')}\n")
                 f.write(f"vt_suspicious={parse('DISCOVERY_VT_SUSPICIOUS')}\n")
                 f.write(f"vt_malicious={parse('DISCOVERY_VT_MALICIOUS')}\n")
+                f.write(f"hub_hits={parse('DISCOVERY_HUB_HITS')}\n")
+                f.write(f"grounded_searches={parse('DISCOVERY_GROUNDED_SEARCHES')}\n")
+                f.write(f"rejected_gates={parse('DISCOVERY_REJECTED_GATES')}\n")
+                f.write(f"rejected_ai={parse('DISCOVERY_REJECTED_AI')}\n")
+                f.write(f"exact_dups={parse('DISCOVERY_EXACT_DUPS')}\n")
                 f.write(f"exit_code={exit_code}\n")
         except Exception as e:
             print(f"Warning: Failed to export discovery metrics to GITHUB_OUTPUT: {e}", file=sys.stderr)

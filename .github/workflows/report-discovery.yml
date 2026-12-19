@@ -21,8 +21,6 @@ concurrency:
   group: security-reports-processing
   cancel-in-progress: false
 
-
-
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
@@ -32,7 +30,7 @@ permissions:
 jobs:
   discover:
     permissions:
-      contents: read
+      contents: write
       issues: write
       actions: write
     runs-on: ubuntu-latest
@@ -60,15 +58,18 @@ jobs:
         id: discovery
         if: steps.issue-cap.outputs.cap_reached != 'true'
         env:
-          GOOGLE_SEARCH_API_KEY: ${{ secrets.GOOGLE_SEARCH_API_KEY }}
-          GOOGLE_CSE_ID:         ${{ secrets.GOOGLE_CSE_ID }}
-          GH_TOKEN:              ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPOSITORY:     ${{ github.repository }}
-          VIRUS_TOTAL_API_KEY:   ${{ secrets.VIRUS_TOTAL_API_KEY }}
-          GEMINI_API_KEY:        ${{ secrets.GEMINI_API_KEY }}
-          MAX_DISCOVERIES:       ${{ github.event.inputs.max_discoveries }}
-          OVERRIDE_DATE:         ${{ github.event.inputs.override_date }}
+          GH_TOKEN:            ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY:   ${{ github.repository }}
+          VIRUS_TOTAL_API_KEY: ${{ secrets.VIRUS_TOTAL_API_KEY }}
+          GEMINI_API_KEY:      ${{ secrets.GEMINI_API_KEY }}
+          MAX_DISCOVERIES:     ${{ github.event.inputs.max_discoveries }}
+          OVERRIDE_DATE:       ${{ github.event.inputs.override_date }}
         run: python .github/scripts/run-discovery.py
+
+      - name: Commit updated discovery state
+        if: always() && steps.issue-cap.outputs.cap_reached != 'true'
+        run: python .github/scripts/commit-discovery-artifacts.py --files state
+
       - name: Upload discovery log
         if: always()
         uses: actions/upload-artifact@v6
@@ -95,9 +96,12 @@ jobs:
           LAND_F: ${{ steps.discovery.outputs.landing_finds }}
           T_CURR: ${{ steps.discovery.outputs.tier_current }}
           T_STALE: ${{ steps.discovery.outputs.tier_stale }}
-          T_OLD: ${{ steps.discovery.outputs.tier_old }}
+          HUB_HITS: ${{ steps.discovery.outputs.hub_hits }}
+          GROUNDED_SEARCHES: ${{ steps.discovery.outputs.grounded_searches }}
+          REJECTED_GATES: ${{ steps.discovery.outputs.rejected_gates }}
+          REJECTED_AI: ${{ steps.discovery.outputs.rejected_ai }}
+          EXACT_DUPS: ${{ steps.discovery.outputs.exact_dups }}
           VT_CLEAN: ${{ steps.discovery.outputs.vt_clean }}
           VT_SUSP: ${{ steps.discovery.outputs.vt_suspicious }}
           VT_MAL: ${{ steps.discovery.outputs.vt_malicious }}
-        run: |
-          python .github/scripts/generate-workflow-summary.py --workflow discovery
+        run: python .github/scripts/generate-workflow-summary.py --workflow discovery

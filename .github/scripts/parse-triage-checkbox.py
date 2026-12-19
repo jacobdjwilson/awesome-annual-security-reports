@@ -14,7 +14,7 @@ Required Environment Variables:
 
 Outputs:
     valid (bool): 'true' if an actionable checkbox was checked, 'false' otherwise.
-    outcome (str): One of 'true_positive', 'duplicate', 'false_positive', 'mismatch'.
+    outcome (str): One of 'true_positive', 'wrong_report', 'duplicate', 'stop_tracking'.
     label (str): Associated label name defined in workflow-config.json.
     close (bool): 'true' if the issue should be closed, 'false' if accepted.
     author (str): Maintainer username.
@@ -89,9 +89,13 @@ def parse_checkboxes(body: str) -> Optional[Tuple[str, str, bool]]:
     """
     patterns = [
         (r"\[x\]\s+\*\*Accept\*\*", "true_positive", "accepted", False),
+        (r"\[x\]\s+\*\*Wrong\s+Report\s*/\s*Year\*\*", "wrong_report", "wrong-report", True),
+        (r"\[x\]\s+\*\*Already\s+in\s+Repo\*\*", "duplicate", "duplicate", True),
+        (r"\[x\]\s+\*\*Stop\s+Tracking\*\*", "stop_tracking", "stop-tracking", True),
+        # Backward compatibility for any issues opened before Discovery v2
         (r"\[x\]\s+\*\*Duplicate\*\*", "duplicate", "duplicate", True),
-        (r"\[x\]\s+\*\*False\s+Positive\*\*", "false_positive", "false-positive", True),
-        (r"\[x\]\s+\*\*Mismatch\*\*", "mismatch", "mismatch", True),
+        (r"\[x\]\s+\*\*False\s+Positive\*\*", "wrong_report", "wrong-report", True),
+        (r"\[x\]\s+\*\*Mismatch\*\*", "wrong_report", "wrong-report", True),
     ]
 
     for pattern, outcome, label, close in patterns:

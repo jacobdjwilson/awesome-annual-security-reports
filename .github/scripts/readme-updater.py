@@ -4,8 +4,7 @@ Operational Purpose:
     (50-80 word active verb summaries with metrics), categorizing entries, and validating TOC.
 
 Required Environment Variables:
-    GOOGLE_SEARCH_API_KEY (optional): Google Custom Search API key for URL discovery.
-    GOOGLE_CSE_ID (optional): Google Custom Search Engine ID.
+    GEMINI_API_KEY (optional): Gemini API key for grounded URL discovery.
     GITHUB_OUTPUT (optional): Path to write readme_updated flag.
 
 Outputs:

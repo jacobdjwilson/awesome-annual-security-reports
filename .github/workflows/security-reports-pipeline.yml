@@ -398,8 +398,7 @@ jobs:
       - name: Update README
         id: readme_update
         env:
-          GOOGLE_SEARCH_API_KEY: ${{ secrets.GOOGLE_SEARCH_API_KEY }}
-          GOOGLE_CSE_ID: ${{ secrets.GOOGLE_CSE_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python .github/scripts/readme-updater.py analysis.json
 
       - name: Generate PR content

@@ -1,1945 +1,1558 @@
 """
 Operational Purpose:
-    Orchestrates web discovery of new annual security reports using Google Custom Search,
-    VirusTotal hash inspection, multi-tier heuristic ranking, and Gemini validation.
+    High-precision Discovery v2 pipeline for recurring annual security reports.
+    Checks active series from discovery-sources.json via Tier 1 direct hub fetching
+    and predictive year-swap probing, falling back to Tier 2 Gemini Google Search
+    grounding when needed. Downloads and inspects actual PDF metadata/opening pages
+    or HTML metadata/body excerpts, enforces hard deterministic gates (strict domain
+    anchoring, unquoted/2-digit year checks, SHA-256 PDF deduplication, path/domain
+    blocklists, persistent rejected-URL state), and runs fail-closed Gemini evidence
+    verification before creating mobile-friendly GitHub triage issues.
 
 Required Environment Variables:
-    GOOGLE_SEARCH_API_KEY: Google Custom Search API key.
-    GOOGLE_CSE_ID: Google Custom Search Engine ID.
-    VIRUS_TOTAL_API_KEY (optional): VirusTotal v3 API key.
-    GEMINI_API_KEY (optional): Gemini API key for AI-assisted candidate evaluation.
-    GH_TOKEN (optional): GitHub API token for issue creation and cap checks.
+    GEMINI_API_KEY: Gemini API key for Google Search grounding and evidence validation.
+    GH_TOKEN: GitHub API token for issue deduplication and creation.
+    GITHUB_REPOSITORY: Repository slug in 'owner/repo' format.
+    VIRUS_TOTAL_API_KEY (optional): VirusTotal v3 API key for direct PDF hash pre-scans.
 
 Outputs:
-    Automated triage suggestion issues created in GitHub repository.
-    discovery_output.log: Execution telemetry log.
+    .github/artifacts/discovery-state.json: Updated deterministic discovery state.
+    GitHub triage suggestion issues for high-confidence candidates only.
+    DISCOVERY_* telemetry metrics printed to stdout for run-discovery.py.
 
 JSON Artifact Dependencies:
     .github/artifacts/workflow-config.json
     .github/artifacts/ai-models.json
-    .github/artifacts/report-categories.json
-    .github/artifacts/discovery-feedback.json
-    .github/artifacts/google-search-config.json
+    .github/artifacts/discovery-sources.json
+    .github/artifacts/discovery-state.json
 """
 
-import os
-import sys
-import json
-import re
-import hashlib
 import argparse
+import hashlib
+import io
+import ipaddress
+import json
+import os
+import re
+import sys
 import time
+from datetime import date, datetime, timezone
+from html.parser import HTMLParser
 from pathlib import Path
-from datetime import datetime, date
-from typing import Dict, Any, List, Optional, Tuple
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, unquote, urlencode, urljoin, urlparse, urlunparse
+
+import requests
 
 try:
-    import requests
+    from pypdf import PdfReader
 except ImportError:
-    print("ERROR: requests required.  pip install requests")
-    sys.exit(1)
-
-import hashlib
-import urllib.request
-import difflib
-import textwrap
+    PdfReader = None
 
 try:
     from google import genai
     from google.genai import types as genai_types
-    _GENAI_NEW = True
 except ImportError:
+    genai = None
+    genai_types = None
+
+from typing import Any, Dict, List, Optional, Set, Tuple
+
+if hasattr(sys.stdout, "reconfigure"):
     try:
-        import google.generativeai as genai
-        _GENAI_NEW = False
-    except ImportError:
-        genai = None
-        _GENAI_NEW = False
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
+EXIT_SUCCESS = 0
+EXIT_ERROR = 1
+EXIT_QUOTA_EXHAUSTED = 2
+
+FIND_PDF = "PDF"
+FIND_LANDING = "LANDING"
+TIER_CURRENT = "CURRENT"
+TIER_STALE = "STALE"
+
+_YEAR_4_RE = re.compile(r"(?<!\d)(20\d{2})(?!\d)")
+_YEAR_2_PATH_RE = re.compile(r"/(1[5-9]|2[0-9]|3[0-5])(?:/|[a-z]/|-|$)")
+_TRACKING_PARAM_PREFIXES = ("utm_", "fbclid", "gclid", "mc_cid", "mc_eid", "ref")
+_SOFT_404_MARKERS = ("page not found", "404 not found", "error 404", "we couldn't find", "no longer available")
+_LOGIN_WALL_MARKERS = ("sign in to continue", "log in to continue", "access denied", "cloudflare", "verify you are human")
 
 
-# ══════════════════════════════════════════════════════════════════════════════
-# FIND TYPE CONSTANTS
-# ══════════════════════════════════════════════════════════════════════════════
+class ConfigLoader:
+    """Loads Discovery v2 settings from .github/artifacts/ with fail-fast validation."""
 
-FIND_PDF     = "PDF"      # direct PDF download link
-FIND_LANDING = "LANDING"  # gated landing / download page
-FIND_UNKNOWN = "UNKNOWN"  # could not classify
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# CONFIGURATION
-# ══════════════════════════════════════════════════════════════════════════════
-
-class Config:
-    """
-    Loads all settings from .github/artifacts/.
-    No values are hardcoded — everything is overridable via JSON.
-    """
-
-    def __init__(self, artifacts_dir: str = ".github/artifacts"):
+    def __init__(self, artifacts_dir: str = ".github/artifacts") -> None:
         self.artifacts_dir = Path(artifacts_dir)
+        wf = self._load_required("workflow-config.json")
+        aim = self._load_required("ai-models.json")
 
-        wf  = self._load("workflow-config.json")
-        gsc = self._load("google-search-config.json")
-        
-        # ── Folders ───────────────────────────────────────────────────────
-        folders = wf.get("workflow", {}).get("folders", {})
-        self.pdf_root = Path(folders.get("pdf_source", "Annual Security Reports"))
-        self.md_root  = Path(folders.get("markdown_conversions", "Markdown Conversions"))
+        workflow = wf.get("workflow", {})
+        disc = workflow.get("discovery")
+        if not isinstance(disc, dict):
+            raise KeyError("Missing 'workflow.discovery' in workflow-config.json.")
+        folders = workflow.get("folders")
+        if not isinstance(folders, dict) or not folders.get("pdf_source"):
+            raise KeyError("Missing 'workflow.folders.pdf_source' in workflow-config.json.")
 
-        # ── Discovery limits ──────────────────────────────────────────────
-        disc = wf.get("workflow", {}).get("discovery", {})
-        self.max_issues:      int = disc.get("default_limit", 10)
-        self.max_tasks:       int = disc.get("max_searches_per_run", 12)
-        self.min_search_year: int = disc.get("min_search_year", 2008)
+        required_disc_keys = [
+            "default_limit",
+            "max_sources_per_run",
+            "pdf_magic_number",
+            "max_gap_years",
+            "cooldown_days",
+            "min_confidence",
+            "max_pdf_pages_to_inspect",
+            "max_excerpt_chars",
+            "max_html_bytes",
+            "max_grounded_candidates_per_source",
+            "http_timeout_seconds",
+            "rate_limit_sleep_seconds",
+            "rejected_url_cooldown_days",
+            "seen_url_cooldown_days",
+            "user_agent",
+            "sources_artifact_path",
+            "state_artifact_path",
+            "validation_prompt_path",
+            "grounded_search_prompt_path",
+            "rejected_path_patterns",
+            "blocked_domains",
+            "issue_labels",
+            "report_suggestion_label",
+        ]
+        for key in required_disc_keys:
+            if key not in disc:
+                raise KeyError(f"Missing required key 'workflow.discovery.{key}' in workflow-config.json.")
 
-        # ── Rotation periods by tier (days) ───────────────────────────────
-        rot = disc.get("rotation_days", {})
-        self.rotation_current: int = rot.get("current", 30)
-        self.rotation_stale:   int = rot.get("stale",   91)
-        self.rotation_old:     int = rot.get("old",     182)
+        self.pdf_root = Path(folders["pdf_source"])
+        self.max_issues = int(disc["default_limit"])
+        self.max_sources_per_run = int(disc["max_sources_per_run"])
+        self.max_file_size_mb = float(disc.get("max_file_size_mb", 100))
+        self.pdf_magic_number = str(disc["pdf_magic_number"]).encode("latin1")
+        self.max_gap_years = int(disc["max_gap_years"])
+        self.cooldown_current_days = int(disc["cooldown_days"]["current"])
+        self.cooldown_stale_days = int(disc["cooldown_days"]["stale"])
+        self.min_confidence = float(disc["min_confidence"])
+        self.max_pdf_pages = int(disc["max_pdf_pages_to_inspect"])
+        self.max_excerpt_chars = int(disc["max_excerpt_chars"])
+        self.max_html_bytes = int(disc["max_html_bytes"])
+        self.max_grounded_candidates = int(disc["max_grounded_candidates_per_source"])
+        self.http_timeout = int(disc["http_timeout_seconds"])
+        self.rate_limit_sleep = float(disc["rate_limit_sleep_seconds"])
+        self.rejected_url_cooldown_days = int(disc["rejected_url_cooldown_days"])
+        self.seen_url_cooldown_days = int(disc["seen_url_cooldown_days"])
+        self.user_agent = str(disc["user_agent"])
+        self.sources_path = Path(disc["sources_artifact_path"])
+        self.state_path = Path(disc["state_artifact_path"])
+        self.validation_prompt_path = Path(disc["validation_prompt_path"])
+        self.grounded_search_prompt_path = Path(disc["grounded_search_prompt_path"])
+        self.rejected_path_patterns = [str(p).lower() for p in disc["rejected_path_patterns"]]
+        self.blocked_domains = {str(d).lower().lstrip(".") for d in disc["blocked_domains"]}
+        self.issue_labels = dict(disc["issue_labels"])
+        self.report_suggestion_label = str(disc["report_suggestion_label"])
 
-        # ── Google Search ─────────────────────────────────────────────────
-        gs = gsc.get("google_search", {})
-        self.gs_base_url:    str   = gs.get("base_url", "https://www.googleapis.com/customsearch/v1")
-        self.gs_env_api_key: str   = gs.get("env_api_key", "GOOGLE_SEARCH_API_KEY")
-        self.gs_env_cse_id:  str   = gs.get("env_cse_id",  "GOOGLE_CSE_ID")
-        self.gs_timeout:     int   = gs.get("request_timeout_seconds", 10)
-        self.gs_rate_sleep:  float = gs.get("rate_limit_sleep_seconds", 1.0)
+        if not self.validation_prompt_path.exists():
+            raise FileNotFoundError(f"Validation prompt missing: '{self.validation_prompt_path}'.")
+        if not self.grounded_search_prompt_path.exists():
+            raise FileNotFoundError(f"Grounded search prompt missing: '{self.grounded_search_prompt_path}'.")
 
-        retry = gs.get("retry_policy", {})
-        self.gs_max_retries:   int   = retry.get("max_attempts",          3)
-        self.gs_initial_delay: float = retry.get("initial_delay_seconds", 2)
-        self.gs_backoff_mult:  float = retry.get("backoff_multiplier",    2)
-        self.gs_max_delay:     float = retry.get("max_delay_seconds",    15)
+        self.validation_prompt = self.validation_prompt_path.read_text(encoding="utf-8")
+        self.grounded_search_prompt = self.grounded_search_prompt_path.read_text(encoding="utf-8")
 
-        modes = gs.get("modes", {})
-        pdf_mode     = modes.get("report_discovery_pdf",     {})
-        landing_mode = modes.get("report_discovery_landing", {})
+        vt_cfg = workflow.get("virustotal", {})
+        self.vt_api_base_url = str(vt_cfg.get("api_base_url", "https://www.virustotal.com/api/v3"))
+        self.vt_user_agent = str(vt_cfg.get("user_agent", "VirusTotal GitHub Action"))
+        self.vt_rate_sleep = float(vt_cfg.get("rate_limit_sleep_seconds", 15))
 
-        self.gs_pdf_query:     str       = pdf_mode.get("query_template",
-            "{organization} {title} {year} annual security report filetype:pdf")
-        self.gs_landing_query: str       = landing_mode.get("query_template",
-            "{organization} {title} {year} annual security report download")
-        self.gs_num_results:   int       = pdf_mode.get("num_results", 8)
-        self.gs_skip_domains:  List[str] = pdf_mode.get("skip_domains", [])
-
-        # ── Find-type classification ──────────────────────────────────────
-        ftc = gs.get("find_type_classification", {})
-        self.pdf_indicators:      List[str] = ftc.get("pdf_indicators",      [".pdf"])
-        self.landing_indicators:  List[str] = ftc.get("landing_page_indicators", [])
-        self.gated_signals:       List[str] = ftc.get("gated_page_signals",  [])
-        self.gated_bonus:         int       = ftc.get("gated_bonus", 12)
-
-        # ── Discovery heuristics ──────────────────────────────────────────
-        h = gs.get("discovery_heuristics", {})
-        self.score_threshold:          int            = h.get("score_threshold", 15)
-        self.positive_signals:         Dict[str, int] = h.get("positive_signals", {})
-        self.negative_signals:         Dict[str, int] = h.get("negative_signals", {})
-        self.year_in_url_bonus:        int            = h.get("year_in_url_bonus",   20)
-        self.year_in_title_bonus:      int            = h.get("year_in_title_bonus", 15)
-        self.title_in_url_bonus:       int            = h.get("title_in_url_bonus",  15)
-        self.pdf_url_bonus:            int            = h.get("pdf_url_bonus",       10)
-        self.url_reject_patterns:      List[str]      = h.get("url_reject_patterns", [])
-        self.financial_title_terms:    List[str]      = h.get("financial_title_terms", [])
-        self.exclude_terms:            List[str]      = h.get("exclude_terms", [])
-        self.pdf_path_patterns:        List[str]      = h.get("pdf_path_patterns", [".pdf"])
-
-        # ── Domain-anchoring scoring ──────────────────────────────────────
-        self.org_domain_match_bonus:   int = h.get("org_domain_match_bonus",   25)
-        self.org_domain_mismatch_pdf_penalty: int = h.get("org_domain_mismatch_pdf_penalty", -20)
-        self.wrong_year_in_url_penalty: int = h.get("wrong_year_in_url_penalty", -30)
-        self.self_reference_domains:   List[str] = h.get("self_reference_domains", [
-            "github.com/jacobdjwilson",
-            "raw.githubusercontent.com/jacobdjwilson",
-        ])
-
-        # ── Feedback-learned adjustments (optional — graceful if missing) ─
-        self._load_feedback_overrides()
-
-    def _load_feedback_overrides(self):
-        """
-        Loads discovery-feedback.json and applies learned adjustments on top
-        of the base heuristics.  Fully optional — if the file is absent or
-        malformed, discovery continues with the base config unchanged.
-        """
-        fb_path = self.artifacts_dir / "discovery-feedback.json"
-        if not fb_path.exists():
-            print("ℹ️  discovery-feedback.json not found — feedback learning not active")
-            return
-
-        try:
-            with open(fb_path, "r", encoding="utf-8") as f:
-                fb = json.load(f)
-        except Exception as e:
-            print(f"WARNING: Could not load discovery-feedback.json: {e}")
-            return
-
-        learned    = fb.get("learned", {})
-        overrides  = fb.get("overrides", {})
-        total_evts = fb.get("total_feedback_events", 0)
-        if total_evts > 0:
-            print(f"✓ Feedback learning active ({total_evts} triage events recorded)")
-
-        # ── Signal weight deltas ─────────────────────────────────────────
-        deltas = learned.get("signal_weight_deltas", {})
-        pos_deltas = deltas.get("positive", {})
-        neg_deltas = deltas.get("negative", {})
-        if not isinstance(pos_deltas, dict): pos_deltas = {}
-        if not isinstance(neg_deltas, dict): neg_deltas = {}
-
-        for signal, delta in pos_deltas.items():
-            if isinstance(delta, (int, float)):
-                self.positive_signals[signal] = self.positive_signals.get(signal, 0) + int(delta)
-
-        for signal, delta in neg_deltas.items():
-            if isinstance(delta, (int, float)):
-                self.negative_signals[signal] = self.negative_signals.get(signal, 0) + int(delta)
-
-        # ── Score threshold delta ────────────────────────────────────────
-        thresh_delta = learned.get("score_threshold_delta", 0)
-        if isinstance(thresh_delta, (int, float)) and thresh_delta != 0:
-            self.score_threshold = self.score_threshold + int(thresh_delta)
-            print(f"  Score threshold adjusted by {thresh_delta:+d} → {self.score_threshold}")
-
-        # ── Domain blocklists (learned + overrides merged) ───────────────
-        learned_blocks   = learned.get("domain_blocklist", {}).get("domains", [])
-        override_blocks  = overrides.get("domain_blocklist", [])
-        self.feedback_blocked_domains: List[str] = list({
-            d.lower() for d in (learned_blocks + override_blocks) if isinstance(d, str)
-        })
-
-        # ── Domain trustlist ─────────────────────────────────────────────
-        learned_trusts   = learned.get("domain_trustlist", {}).get("domains", [])
-        override_trusts  = overrides.get("domain_trustlist", [])
-        self.feedback_trusted_domains: List[str] = list({
-            d.lower() for d in (learned_trusts + override_trusts) if isinstance(d, str)
-        })
-        self.feedback_trust_bonus: int = learned.get("domain_trustlist", {}).get("bonus", 10)
-
-        # ── Org-specific signals ─────────────────────────────────────────
-        self.feedback_org_signals: Dict[str, Dict] = {
-            k.lower(): v for k, v in learned.get("org_specific_signals", {}).items()
-            if isinstance(v, dict) and not v.get("_inactive", False)
-        }
-
-        # ── Title reject/trust patterns ──────────────────────────────────
-        tp = learned.get("title_patterns", {})
-        self.feedback_reject_patterns: List[str] = tp.get("reject", [])
-        self.feedback_trust_patterns:  List[str] = tp.get("trust",  [])
-
-        # ── Hard-reject URLs (overrides only) ────────────────────────────
-        self.feedback_hard_reject_urls: List[str] = [
-            u.lower() for u in
-            overrides.get("hard_reject_urls", {}).get("urls", [])
-            if isinstance(u, str)
+        # AI model routing and policies
+        task_models = aim.get("task_models", {}).get("discovery")
+        if not isinstance(task_models, dict) or not task_models.get("primary"):
+            raise KeyError("Missing 'task_models.discovery.primary' in ai-models.json.")
+        self.models: List[str] = [
+            m for m in (task_models.get("primary"), task_models.get("secondary"), task_models.get("tertiary")) if m
         ]
 
-        if self.feedback_blocked_domains:
-            print(f"  Feedback blocklist: {len(self.feedback_blocked_domains)} domain(s)")
-        if self.feedback_trusted_domains:
-            print(f"  Feedback trustlist: {len(self.feedback_trusted_domains)} domain(s) (+{self.feedback_trust_bonus})")
-        if self.feedback_org_signals:
-            print(f"  Org-specific signal overrides: {len(self.feedback_org_signals)} org(s)")
+        configs = aim.get("configurations", {})
+        self.search_gen_cfg = configs.get("discovery_search") or configs.get("default")
+        self.validation_gen_cfg = configs.get("discovery_validation") or configs.get("default")
+        if not isinstance(self.search_gen_cfg, dict) or not isinstance(self.validation_gen_cfg, dict):
+            raise KeyError("Missing discovery generation configs in ai-models.json.")
 
-    def _load(self, filename: str) -> Dict[str, Any]:
-        path = self.artifacts_dir / filename
+        rp = aim.get("retry_policy", {})
+        self.retry_max = int(rp.get("max_attempts", 3))
+        self.retry_initial_delay = float(rp.get("initial_delay_seconds", 2))
+        self.retry_backoff = float(rp.get("backoff_multiplier", 2))
+        self.retry_max_delay = float(rp.get("max_delay_seconds", 30))
+
+        qrp = aim.get("quota_retry_policy", {})
+        self.quota_max = int(qrp.get("max_attempts", 3))
+        self.quota_initial_delay = float(qrp.get("initial_delay_seconds", 60))
+        self.quota_backoff = float(qrp.get("backoff_multiplier", 2))
+        self.quota_max_delay = float(qrp.get("max_delay_seconds", 180))
+
+        # Curated sources registry
+        sources_data = self._load_path(self.sources_path)
+        if not isinstance(sources_data.get("sources"), dict):
+            raise KeyError(f"Missing 'sources' object in '{self.sources_path}'.")
+        self.multi_part_tlds: Set[str] = {str(t).lower() for t in sources_data.get("multi_part_tlds", [])}
+        self.sources: Dict[str, Dict[str, Any]] = sources_data["sources"]
+
+        # Deterministic state artifact
+        if self.state_path.exists():
+            self.state_data = self._load_path(self.state_path)
+        else:
+            raise FileNotFoundError(f"Missing required discovery state artifact: '{self.state_path}'.")
+
+    def _load_required(self, filename: str) -> Dict[str, Any]:
+        return self._load_path(self.artifacts_dir / filename)
+
+    @staticmethod
+    def _load_path(path: Path) -> Dict[str, Any]:
         if not path.exists():
-            raise FileNotFoundError(f"Required config missing: {path}")
-        with open(path, "r", encoding="utf-8") as f:
-            return json.load(f)
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# REPOSITORY LINEAGE INDEX
-# ══════════════════════════════════════════════════════════════════════════════
-
-class ReportLineageIndex:
-    """
-    Walks the PDF root and builds a year-indexed fingerprint map.
-    Answers: "Which years of series X are already in the repo?"
-    """
-
-    YEAR_RE = re.compile(r"-(\d{4})\.pdf$", re.IGNORECASE)
-
-    def __init__(self, pdf_root: Path):
-        self.pdf_root = pdf_root
-        self.index: Dict[str, set] = {}
-        self._build()
-
-    def _build(self):
-        if not self.pdf_root.exists():
-            print(f"WARNING: PDF root not found: {self.pdf_root}")
-            return
-        for pdf in self.pdf_root.rglob("*.pdf"):
-            m = self.YEAR_RE.search(pdf.name)
-            if not m:
-                continue
-            year = int(m.group(1))
-            stem = pdf.name[: m.start()]
-            self.index.setdefault(self._fp(stem), set()).add(year)
-
-        total = sum(len(v) for v in self.index.values())
-        print(f"Lineage index: {total} PDF(s) across {len(self.index)} series")
-
-    @staticmethod
-    def _fp(stem: str) -> str:
-        parts = stem.split("-", 1)
-        org   = parts[0].lower().strip()
-        title = parts[1].lower().strip() if len(parts) > 1 else ""
-        title = re.sub(r"[-_ ]+", "-", title).strip("-")
-        return f"{org}|{title}"
-
-    def has_year(self, stem: str, year: int) -> bool:
-        return year in self.index.get(self._fp(stem), set())
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# ORG DOMAIN INDEX  (new)
-# ══════════════════════════════════════════════════════════════════════════════
-
-class OrgDomainIndex:
-    """
-    Parses README.md to extract the known org_url for each report series,
-    then maps the PDF filename stem → registered domain (e.g. "crowdstrike.com").
-
-    README format expected:
-        | [CrowdStrike](https://crowdstrike.com) | ... | CrowdStrike-Global-Threat-Report-2024.pdf | ...
-
-    Falls back gracefully if README is absent or the pattern is unrecognised.
-    """
-
-    # Matches a markdown link in a table cell: [text](url)
-    _MD_LINK_RE = re.compile(r"\[([^\]]+)\]\((https?://[^)]+)\)")
-
-    def __init__(self, readme_path: Path = Path("README.md")):
-        self.stem_to_domain: Dict[str, str] = {}
-        self._parse(readme_path)
-
-    def _parse(self, readme_path: Path):
-        if not readme_path.exists():
-            print("WARNING: README.md not found — org domain anchoring disabled")
-            return
-
-        text = readme_path.read_text(encoding="utf-8", errors="replace")
-
-        # Each table row that contains a .pdf filename also has a markdown
-        # org link somewhere on the same line.  We extract both.
-        for line in text.splitlines():
-            pdf_match = re.search(r"([\w\-]+)-(\d{4})\.pdf", line, re.IGNORECASE)
-            if not pdf_match:
-                continue
-            stem = pdf_match.group(1)          # e.g. "CrowdStrike-Global-Threat-Report"
-            # Find the first http(s) link in this line
-            link_match = self._MD_LINK_RE.search(line)
-            if not link_match:
-                continue
-            url = link_match.group(2)
-            domain = self._extract_domain(url)
-            if domain:
-                # Store lower-case stem → domain; keep the first (most specific) match
-                key = stem.lower()
-                if key not in self.stem_to_domain:
-                    self.stem_to_domain[key] = domain
-
-        print(f"Org domain index: {len(self.stem_to_domain)} series with known domains")
-
-    @staticmethod
-    def _extract_domain(url: str) -> str:
-        """Return the registered domain (e.g. 'crowdstrike.com') from a URL."""
+            raise FileNotFoundError(f"Required configuration artifact missing: '{path}'.")
         try:
-            host = urlparse(url).netloc.lower()
-            # Strip www. prefix
-            if host.startswith("www."):
-                host = host[4:]
-            # Return only the last two labels (handles sub-domains)
-            parts = host.split(".")
-            if len(parts) >= 2:
-                return ".".join(parts[-2:])
-            return host
+            with open(path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"Invalid JSON in '{path}': {exc}") from exc
+        if not isinstance(data, dict):
+            raise ValueError(f"Root of '{path}' must be a JSON object.")
+        return data
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# URL, DOMAIN, AND YEAR UTILITIES
+# ══════════════════════════════════════════════════════════════════════════════
+
+def normalize_url(url: str) -> str:
+    """Canonicalizes URLs by removing tracking params, fragments, www., and duplicate slashes."""
+    parsed = urlparse(url.strip())
+    scheme = parsed.scheme.lower() if parsed.scheme else "https"
+    host = parsed.netloc.lower().strip()
+    if ":" in host:
+        host_name, port = host.rsplit(":", 1)
+        if (scheme == "https" and port == "443") or (scheme == "http" and port == "80"):
+            host = host_name
+    if host.startswith("www."):
+        host = host[4:]
+    qs = [
+        (k, v)
+        for k, v in parse_qsl(parsed.query, keep_blank_values=False)
+        if not any(k.lower().startswith(prefix) for prefix in _TRACKING_PARAM_PREFIXES)
+    ]
+    path = re.sub(r"/+", "/", unquote(parsed.path)).rstrip("/")
+    return urlunparse((scheme, host, path, "", urlencode(sorted(qs)), ""))
+
+
+def url_fingerprint(url: str) -> str:
+    return hashlib.sha256(normalize_url(url).encode("utf-8")).hexdigest()[:16]
+
+
+def is_safe_public_http_url(url: str) -> bool:
+    """Rejects non-HTTP(S) schemes and literal loopback/private IP addresses."""
+    try:
+        parsed = urlparse(url)
+        if parsed.scheme.lower() not in ("http", "https"):
+            return False
+        host = (parsed.hostname or "").lower()
+        if not host or host in ("localhost", "127.0.0.1", "::1"):
+            return False
+        try:
+            ip = ipaddress.ip_address(host)
+            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
+                return False
+        except ValueError:
+            pass
+        return True
+    except Exception:
+        return False
+
+
+def extract_registered_domain(url: str, multi_part_tlds: Set[str]) -> str:
+    """Extracts the ccTLD-aware registered domain from a URL."""
+    try:
+        host = (urlparse(url).hostname or "").lower().strip()
+        if host.startswith("www."):
+            host = host[4:]
+        parts = [p for p in host.split(".") if p]
+        if len(parts) >= 3 and ".".join(parts[-2:]) in multi_part_tlds:
+            return ".".join(parts[-3:])
+        if len(parts) >= 2:
+            return ".".join(parts[-2:])
+        return host
+    except Exception:
+        return ""
+
+
+def domain_matches(url: str, canonical_domain: str, multi_part_tlds: Set[str]) -> bool:
+    """Returns True when the URL belongs to canonical_domain or one of its subdomains."""
+    if not canonical_domain:
+        return False
+    reg = extract_registered_domain(url, multi_part_tlds)
+    canon = canonical_domain.lower().lstrip(".")
+    return reg == canon or reg.endswith("." + canon)
+
+
+def is_domain_blocked(url: str, blocked_domains: Set[str], multi_part_tlds: Set[str]) -> bool:
+    host = (urlparse(url).hostname or "").lower().lstrip("www.")
+    reg = extract_registered_domain(url, multi_part_tlds)
+    for blocked in blocked_domains:
+        if host == blocked or host.endswith("." + blocked) or reg == blocked or reg.endswith("." + blocked):
+            return True
+    return False
+
+
+def is_path_rejected(url: str, rejected_patterns: List[str]) -> Optional[str]:
+    """Returns the matched reject pattern if the URL path looks non-report."""
+    parsed = urlparse(url)
+    path_l = unquote(parsed.path).lower()
+    if not path_l.endswith("/"):
+        path_check = path_l + "/"
+    else:
+        path_check = path_l
+    for pat in rejected_patterns:
+        if pat in path_check:
+            return pat
+    return None
+
+
+def is_bare_homepage(url: str) -> bool:
+    path = urlparse(url).path.strip("/")
+    if len(path) < 3:
+        return True
+    return bool(re.match(r"^[a-z]{2}(-[a-z]{2,4})?$", path.lower()))
+
+
+def extract_url_years(url: str) -> Set[int]:
+    """Extracts 4-digit years (after URL decoding) and 2-digit path segment years like /24/."""
+    decoded = unquote(url)
+    parsed = urlparse(decoded)
+    target = f"{parsed.path}?{parsed.query}"
+    years: Set[int] = {int(y) for y in _YEAR_4_RE.findall(target)}
+    for m in _YEAR_2_PATH_RE.findall(parsed.path.lower()):
+        years.add(2000 + int(m))
+    return years
+
+
+def has_conflicting_url_year(url: str, target_year: int) -> Optional[List[int]]:
+    """
+    Returns sorted conflicting years if the URL specifies year(s) other than target_year
+    and does NOT include target_year itself (or includes an older edition year in filename).
+    """
+    years = extract_url_years(url)
+    if not years:
+        return None
+    if target_year in years:
+        # Allow ranges like 2025-2026, reject clear older filename years only when no range
+        older = sorted(y for y in years if y < target_year - 1 or y > target_year)
+        return older or None
+    return sorted(years)
+
+
+def parse_json_object(raw_text: str) -> Optional[Dict[str, Any]]:
+    """Extracts and parses a single JSON object from a Gemini response string."""
+    if not raw_text:
+        return None
+    cleaned = raw_text.strip()
+    cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s*```$", "", cleaned)
+    try:
+        parsed = json.loads(cleaned)
+        return parsed if isinstance(parsed, dict) else None
+    except json.JSONDecodeError:
+        match = re.search(r"\{.*\}", cleaned, flags=re.DOTALL)
+        if not match:
+            return None
+        try:
+            parsed = json.loads(match.group(0))
+            return parsed if isinstance(parsed, dict) else None
+        except json.JSONDecodeError:
+            return None
+
+
+def parse_retry_delay_seconds(error_message: str) -> Optional[float]:
+    """Parses API-supplied retry delay seconds from 429 error text when present."""
+    match = re.search(r"retry(?:Delay|[^\d]{0,15}in)\D{0,5}(\d+(?:\.\d+)?)\s*s", error_message, flags=re.IGNORECASE)
+    if match:
+        try:
+            return float(match.group(1))
+        except ValueError:
+            return None
+    return None
+
+
+def slug_tokens(text: str) -> List[str]:
+    stop = {"the", "and", "for", "with", "from", "report", "annual", "security", "cyber", "cybersecurity", "state", "of", "in"}
+    tokens = [re.sub(r"[^a-z0-9]", "", w.lower()) for w in re.split(r"[\s\-_/]+", text)]
+    return [t for t in tokens if len(t) >= 3 and t not in stop]
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# HTML & PDF EVIDENCE EXTRACTION
+# ══════════════════════════════════════════════════════════════════════════════
+
+class _SimpleHTMLInspector(HTMLParser):
+    """Lightweight stdlib HTML parser extracting title, metadata, text, and anchor links."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.in_title = False
+        self.in_skip = False
+        self.in_ld_json = False
+        self.title_parts: List[str] = []
+        self.meta_title = ""
+        self.meta_desc = ""
+        self.canonical = ""
+        self.ld_json_parts: List[str] = []
+        self.text_parts: List[str] = []
+        self.links: List[Tuple[str, str]] = []
+        self._cur_href: Optional[str] = None
+        self._cur_anchor_text: List[str] = []
+
+    def handle_starttag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]) -> None:
+        t = tag.lower()
+        attr_map = {k.lower(): (v or "") for k, v in attrs}
+        if t in ("script", "style", "noscript", "svg"):
+            if t == "script" and "ld+json" in attr_map.get("type", "").lower():
+                self.in_ld_json = True
+            else:
+                self.in_skip = True
+            return
+        if t == "title":
+            self.in_title = True
+        elif t == "meta":
+            prop = (attr_map.get("property") or attr_map.get("name") or "").lower()
+            content = attr_map.get("content", "").strip()
+            if prop in ("og:title", "twitter:title") and content and not self.meta_title:
+                self.meta_title = content
+            elif prop in ("description", "og:description") and content and not self.meta_desc:
+                self.meta_desc = content
+        elif t == "link" and attr_map.get("rel", "").lower() == "canonical" and attr_map.get("href"):
+            self.canonical = attr_map["href"].strip()
+        elif t == "a" and attr_map.get("href"):
+            self._cur_href = attr_map["href"].strip()
+            self._cur_anchor_text = []
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t == "title":
+            self.in_title = False
+        elif t == "script" and self.in_ld_json:
+            self.in_ld_json = False
+        elif t in ("script", "style", "noscript", "svg"):
+            self.in_skip = False
+        elif t == "a" and self._cur_href is not None:
+            self.links.append((self._cur_href, " ".join(self._cur_anchor_text).strip()))
+            self._cur_href = None
+            self._cur_anchor_text = []
+
+    def handle_data(self, data: str) -> None:
+        if self.in_ld_json:
+            self.ld_json_parts.append(data)
+            return
+        if self.in_skip:
+            return
+        clean = re.sub(r"\s+", " ", data).strip()
+        if not clean:
+            return
+        if self.in_title:
+            self.title_parts.append(clean)
+        if self._cur_href is not None:
+            self._cur_anchor_text.append(clean)
+        self.text_parts.append(clean)
+
+
+def extract_html_evidence(html_text: str, base_url: str, max_chars: int) -> Dict[str, Any]:
+    parser = _SimpleHTMLInspector()
+    try:
+        parser.feed(html_text)
+    except Exception:
+        pass
+
+    title = parser.meta_title or " ".join(parser.title_parts).strip()
+    date_published = ""
+    ld_raw = " ".join(parser.ld_json_parts)
+    dm = re.search(r'"datePublished"\s*:\s*"([^"]{4,40})"', ld_raw)
+    if dm:
+        date_published = dm.group(1)
+
+    body_text = " ".join(parser.text_parts)
+    excerpt_parts = []
+    if parser.meta_desc:
+        excerpt_parts.append(f"Meta description: {parser.meta_desc}")
+    if date_published:
+        excerpt_parts.append(f"datePublished: {date_published}")
+    excerpt_parts.append(body_text)
+    excerpt = "\n".join(excerpt_parts)[:max_chars]
+
+    links: List[Dict[str, str]] = []
+    for href, anchor in parser.links:
+        if href.startswith(("#", "mailto:", "javascript:", "tel:")):
+            continue
+        resolved = urljoin(base_url, href)
+        if is_safe_public_http_url(resolved):
+            links.append({"url": resolved, "anchor": anchor[:200]})
+
+    return {
+        "title": title[:300],
+        "canonical": urljoin(base_url, parser.canonical) if parser.canonical else "",
+        "date_published": date_published,
+        "excerpt": excerpt,
+        "links": links,
+    }
+
+
+def extract_pdf_evidence(pdf_bytes: bytes, max_pages: int, max_chars: int) -> Dict[str, Any]:
+    sha256 = hashlib.sha256(pdf_bytes).hexdigest()
+    meta_parts: List[str] = []
+    extracted_title = ""
+    page_texts: List[str] = []
+    page_count = 0
+
+    if PdfReader is not None:
+        try:
+            reader = PdfReader(io.BytesIO(pdf_bytes))
+            page_count = len(reader.pages)
+            meta = reader.metadata
+            if meta:
+                for key in ("/Title", "/Author", "/Subject", "/Creator", "/CreationDate", "/ModDate"):
+                    val = meta.get(key)
+                    if val:
+                        val_s = str(val).strip()
+                        meta_parts.append(f"{key.lstrip('/')}: {val_s[:160]}")
+                        if key == "/Title" and not extracted_title:
+                            extracted_title = val_s[:300]
+            for idx in range(min(page_count, max_pages)):
+                try:
+                    text = reader.pages[idx].extract_text() or ""
+                    clean = re.sub(r"\s+", " ", text).strip()
+                    if clean:
+                        page_texts.append(f"[Page {idx + 1}] {clean}")
+                except Exception:
+                    continue
+        except Exception as exc:
+            meta_parts.append(f"pypdf_error: {str(exc)[:120]}")
+    else:
+        meta_parts.append("pypdf_unavailable")
+
+    combined = "\n".join(page_texts)[:max_chars]
+    if not extracted_title and page_texts:
+        extracted_title = page_texts[0].replace("[Page 1] ", "")[:200]
+
+    return {
+        "sha256": sha256,
+        "page_count": page_count,
+        "title": extracted_title,
+        "pdf_metadata": "; ".join(meta_parts) if meta_parts else "none",
+        "excerpt": combined,
+        "has_extractable_text": bool(combined.strip()),
+    }
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# REPOSITORY INVENTORY & DETERMINISTIC STATE
+# ══════════════════════════════════════════════════════════════════════════════
+
+class RepoInventory:
+    """Indexes existing PDFs by series stem, org slug, and SHA-256 hash."""
+
+    _YEAR_RE = re.compile(r"-(\d{4})\.pdf$", re.IGNORECASE)
+
+    def __init__(self, pdf_root: Path) -> None:
+        self.years_by_stem: Dict[str, Set[int]] = {}
+        self.files_by_org_year: Dict[Tuple[str, int], List[str]] = {}
+        self.pdf_hashes: Dict[str, str] = {}
+        self._build(pdf_root)
+
+    def _build(self, pdf_root: Path) -> None:
+        if not pdf_root.exists():
+            print(f"WARNING: PDF root not found: {pdf_root}", file=sys.stderr)
+            return
+        for pdf in pdf_root.rglob("*.pdf"):
+            m = self._YEAR_RE.search(pdf.name)
+            if m:
+                yr = int(m.group(1))
+                stem = pdf.name[: m.start()].lower()
+                org_slug = stem.split("-", 1)[0]
+                self.years_by_stem.setdefault(stem, set()).add(yr)
+                self.files_by_org_year.setdefault((org_slug, yr), []).append(pdf.name)
+            try:
+                h = hashlib.sha256()
+                with open(pdf, "rb") as f:
+                    for chunk in iter(lambda: f.read(65536), b""):
+                        h.update(chunk)
+                self.pdf_hashes[h.hexdigest()] = pdf.name
+            except OSError:
+                continue
+        print(
+            f"Repo inventory: {len(self.pdf_hashes)} PDF hashes across "
+            f"{len(self.years_by_stem)} series"
+        )
+
+    def has_series_year(self, stem: str, year: int) -> bool:
+        return year in self.years_by_stem.get(stem.lower(), set())
+
+    def existing_years(self, stem: str) -> List[int]:
+        return sorted(self.years_by_stem.get(stem.lower(), set()))
+
+    def org_files_in_year(self, org_slug: str, year: int) -> List[str]:
+        return sorted(self.files_by_org_year.get((org_slug.lower(), year), []))
+
+    def duplicate_file_for_hash(self, sha256: str) -> Optional[str]:
+        return self.pdf_hashes.get(sha256)
+
+
+class DiscoveryState:
+    """Persists deterministic seen/rejected URLs, closed series/years, and check dates."""
+
+    def __init__(self, state_path: Path, data: Dict[str, Any], config: ConfigLoader) -> None:
+        self.path = state_path
+        self.data = data
+        self.config = config
+        self.dirty = False
+        self.data.setdefault("seen_urls", {})
+        self.data.setdefault("rejected_urls", {})
+        self.data.setdefault("closed_series_years", {})
+        self.data.setdefault("last_checked", {})
+
+    def _is_within_cooldown(self, recorded_at: str, cooldown_days: int, today: date) -> bool:
+        try:
+            dt = datetime.fromisoformat(recorded_at.replace("Z", "+00:00")).date()
+            return (today - dt).days < cooldown_days
         except Exception:
+            return True
+
+    def is_url_suppressed(self, url: str, today: date) -> Optional[str]:
+        fp = url_fingerprint(url)
+        rej = self.data["rejected_urls"].get(fp)
+        if isinstance(rej, dict) and self._is_within_cooldown(
+            rej.get("recorded_at", ""), self.config.rejected_url_cooldown_days, today
+        ):
+            return f"rejected_url ({rej.get('reason', 'previous_rejection')})"
+        seen = self.data["seen_urls"].get(fp)
+        if isinstance(seen, dict) and self._is_within_cooldown(
+            seen.get("recorded_at", ""), self.config.seen_url_cooldown_days, today
+        ):
+            return f"seen_url ({seen.get('outcome', 'previous_run')})"
+        return None
+
+    def is_series_year_closed(self, stem: str, year: int) -> bool:
+        return year in self.data["closed_series_years"].get(stem, [])
+
+    def is_source_due(self, stem: str, tier: str, today: date) -> bool:
+        last = self.data["last_checked"].get(stem)
+        if not last:
+            return True
+        cooldown = self.config.cooldown_current_days if tier == TIER_CURRENT else self.config.cooldown_stale_days
+        try:
+            last_date = date.fromisoformat(str(last)[:10])
+            return (today - last_date).days >= cooldown
+        except ValueError:
+            return True
+
+    def mark_checked(self, stem: str, today: date) -> None:
+        self.data["last_checked"][stem] = today.isoformat()
+        self.dirty = True
+
+    def record_seen(self, url: str, outcome: str, stem: str, target_year: int, issue_num: int = 0) -> None:
+        fp = url_fingerprint(url)
+        self.data["seen_urls"][fp] = {
+            "url": normalize_url(url)[:300],
+            "outcome": outcome,
+            "series_stem": stem,
+            "target_year": target_year,
+            "issue_number": issue_num,
+            "recorded_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        }
+        self.dirty = True
+
+    def save(self) -> None:
+        if not self.dirty:
+            return
+        self.data["last_updated"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with open(self.path, "w", encoding="utf-8") as f:
+            json.dump(self.data, f, indent=2, ensure_ascii=False)
+            f.write("\n")
+        print(f"✓ Saved updated discovery state to {self.path.as_posix()}")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# HTTP FETCHER (HUB CHECKS, REDIRECT RESOLUTION, EVIDENCE FETCH)
+# ══════════════════════════════════════════════════════════════════════════════
+
+class HttpFetcher:
+    """Fetches hub pages, resolves grounding redirects, and downloads PDF/HTML evidence safely."""
+
+    def __init__(self, config: ConfigLoader) -> None:
+        self.config = config
+        self.session = requests.Session()
+        self.session.headers.update({"User-Agent": config.user_agent})
+
+    def resolve_url(self, url: str) -> str:
+        """Resolves grounding redirect URLs (e.g. vertexaisearch) to the final public destination."""
+        if not is_safe_public_http_url(url):
             return ""
+        try:
+            resp = self.session.head(url, allow_redirects=True, timeout=self.config.http_timeout)
+            final = resp.url or url
+            if "vertexaisearch.cloud.google.com" in final or resp.status_code in (403, 405):
+                resp = self.session.get(url, allow_redirects=True, timeout=self.config.http_timeout, stream=True)
+                final = resp.url or url
+                resp.close()
+            return final if is_safe_public_http_url(final) else ""
+        except requests.RequestException:
+            return url if "vertexaisearch.cloud.google.com" not in url else ""
 
-    def get_domain(self, stem: str) -> Optional[str]:
-        """Return the registered domain for a PDF stem, or None if unknown."""
-        return self.stem_to_domain.get(stem.lower())
+    def fetch_evidence(self, url: str) -> Tuple[Optional[Dict[str, Any]], str]:
+        """Fetches URL and extracts either PDF metadata/text or HTML metadata/body excerpt."""
+        if not is_safe_public_http_url(url):
+            return None, "unsafe_url"
+        try:
+            resp = self.session.get(url, allow_redirects=True, timeout=self.config.http_timeout, stream=True)
+        except requests.RequestException as exc:
+            return None, f"http_error: {str(exc)[:100]}"
 
+        resolved_url = resp.url or url
+        if not is_safe_public_http_url(resolved_url):
+            resp.close()
+            return None, "unsafe_redirect"
+        if resp.status_code != 200:
+            code = resp.status_code
+            resp.close()
+            return None, f"http_{code}"
 
-# ══════════════════════════════════════════════════════════════════════════════
-# SLOT SCHEDULER
-# ══════════════════════════════════════════════════════════════════════════════
+        content_type = (resp.headers.get("Content-Type") or "").lower()
+        max_pdf_bytes = int(self.config.max_file_size_mb * 1024 * 1024)
+        cl_header = resp.headers.get("Content-Length", "")
+        if cl_header.isdigit() and int(cl_header) > max_pdf_bytes:
+            resp.close()
+            return None, f"file_too_large ({int(cl_header)} bytes)"
 
-class SlotScheduler:
-    """
-    Assigns each series a deterministic daily search slot with no state file.
+        is_pdf_hint = "application/pdf" in content_type or urlparse(resolved_url).path.lower().endswith(".pdf")
 
-      slot      = sha256(stem) % rotation_period
-      today_idx = date.toordinal() % rotation_period
-      search if: slot == today_idx
+        buf = bytearray()
+        cap = max_pdf_bytes if is_pdf_hint else self.config.max_html_bytes
+        try:
+            for chunk in resp.iter_content(chunk_size=32768):
+                if not chunk:
+                    continue
+                buf.extend(chunk)
+                if len(buf) >= cap:
+                    break
+        finally:
+            resp.close()
 
-    toordinal() is a monotonically increasing integer that never resets on
-    Jan 1, so the distribution is stable across year boundaries.
-    """
+        raw_bytes = bytes(buf)
+        if raw_bytes[: len(self.config.pdf_magic_number)] == self.config.pdf_magic_number:
+            pdf_info = extract_pdf_evidence(raw_bytes, self.config.max_pdf_pages, self.config.max_excerpt_chars)
+            return {
+                "url": resolved_url,
+                "url_type": FIND_PDF,
+                "content_type": content_type or "application/pdf",
+                "byte_size": len(raw_bytes),
+                **pdf_info,
+            }, ""
 
-    def __init__(self, today: date):
-        self.epoch_day = today.toordinal()
+        html_text = raw_bytes.decode("utf-8", errors="replace")
+        html_info = extract_html_evidence(html_text, resolved_url, self.config.max_excerpt_chars)
+        title_l = html_info["title"].lower()
+        excerpt_l = html_info["excerpt"][:1500].lower()
+        if any(m in title_l for m in _SOFT_404_MARKERS) or (
+            "404" in title_l and "not found" in excerpt_l
+        ):
+            return None, "soft_404"
+        if any(m in title_l for m in _LOGIN_WALL_MARKERS) and len(html_info["excerpt"]) < 400:
+            return None, "login_or_bot_wall"
 
-    def is_due(self, stem: str, rotation_period: int) -> bool:
-        slot = int(hashlib.sha256(stem.lower().encode()).hexdigest()[:8], 16)
-        return (slot % rotation_period) == (self.epoch_day % rotation_period)
+        return {
+            "url": resolved_url,
+            "url_type": FIND_LANDING,
+            "content_type": content_type or "text/html",
+            "byte_size": len(raw_bytes),
+            "sha256": "",
+            "pdf_metadata": "none (HTML landing page)",
+            "page_count": 0,
+            "has_extractable_text": bool(html_info["excerpt"].strip()),
+            **html_info,
+        }, ""
 
-
-# ══════════════════════════════════════════════════════════════════════════════
-# REPORT SCANNER
-# ══════════════════════════════════════════════════════════════════════════════
-
-TIER_CURRENT = "CURRENT"
-TIER_STALE   = "STALE"
-TIER_OLD     = "OLD"
-
-class ReportScanner:
-    """
-    Scans the file tree and emits (series, target_year) search tasks for
-    series that are (a) missing a newer edition and (b) due today per the
-    slot scheduler.  Emits one task per missing year, newest first.
-    """
-
-    def __init__(self, config: Config, lineage: ReportLineageIndex,
-                 scheduler: SlotScheduler):
-        self.config       = config
-        self.lineage      = lineage
-        self.scheduler    = scheduler
-        self.current_year = datetime.now().year
-
-    def get_todays_tasks(self) -> List[Dict[str, Any]]:
-        if not self.config.pdf_root.exists():
-            print(f"ERROR: PDF root not found: {self.config.pdf_root}")
+    def discover_hub_candidates(
+        self, source: Dict[str, Any], target_year: int
+    ) -> List[str]:
+        """
+        Tier 1 discovery:
+          1. Predictive year-swap probe on hub_url if it contains a previous year.
+          2. Fetch HTML hub page and collect on-domain links mentioning target_year.
+        """
+        hub_url = (source.get("hub_url") or "").strip()
+        canon = (source.get("canonical_domain") or "").strip()
+        if not hub_url or not is_safe_public_http_url(hub_url):
             return []
 
-        print(f"Scanning {self.config.pdf_root}...")
-        series_latest: Dict[str, Dict[str, Any]] = {}
-        for pdf in self.config.pdf_root.rglob("*.pdf"):
-            r = self._parse(pdf)
-            if not r:
-                continue
-            key = r["stem"]
-            if key not in series_latest or r["year"] > series_latest[key]["year"]:
-                series_latest[key] = r
+        candidates: List[str] = []
+        target_s = str(target_year)
 
-        print(f"  {len(series_latest)} unique series in repo")
-
-        tasks: List[Dict[str, Any]] = []
-        skipped_uptodate = 0
-        skipped_schedule = 0
-
-        for stem, report in series_latest.items():
-            latest_year  = report["year"]
-            
-            # Identify all existing years for the series to find gaps and lower bounds
-            existing_years = self.lineage.index.get(self.lineage._fp(stem), set())
-            if not existing_years:
-                existing_years = {latest_year}
-                
-            min_year = min(existing_years)
-            max_year = max(existing_years)
-            
-            candidate_years = set()
-            # 1. Forward gaps
-            for y in range(max_year + 1, self.current_year + 1):
-                candidate_years.add(y)
-            # 2. Intermediate gaps
-            for y in range(min_year, max_year):
-                candidate_years.add(y)
-            # 3. Backward gap (-1 year from the earliest known)
-            if min_year - 1 >= self.config.min_search_year:
-                candidate_years.add(min_year - 1)
-                
-            missing_years = sorted(
-                [y for y in candidate_years if not self.lineage.has_year(stem, y)], 
-                reverse=True
-            )
-
-            if not missing_years:
-                skipped_uptodate += 1
-                continue
-
-            series_due = False
-            for target_year in missing_years:
-                gap = self.current_year - target_year
-                if gap <= 1:
-                    tier, rotation = TIER_CURRENT, self.config.rotation_current
-                elif gap == 2:
-                    tier, rotation = TIER_STALE,   self.config.rotation_stale
-                else:
-                    tier, rotation = TIER_OLD,     self.config.rotation_old
-
-                if self.scheduler.is_due(stem, rotation):
-                    series_due = True
-                    tasks.append({
-                        "org":         report["org"],
-                        "title":       report["title"].replace("-", " "),
-                        "stem":        stem,
-                        "latest_year": latest_year,
-                        "target_year": target_year,
-                        "tier":        tier,
-                        "gap":         gap,
-                    })
-                    
-            if not series_due:
-                skipped_schedule += 1
-
-        tier_order = {TIER_CURRENT: 0, TIER_STALE: 1, TIER_OLD: 2}
-        tasks.sort(key=lambda t: (tier_order[t["tier"]], -t["target_year"]))
-
-        print(f"  {skipped_uptodate} series already up-to-date in repo")
-        print(f"  {skipped_schedule} series not scheduled for today")
-        print(f"  {len(tasks)} search task(s) due today across "
-              f"{len({t['stem'] for t in tasks})} series")
-        return tasks
-
-    def _parse(self, pdf_path: Path) -> Optional[Dict[str, Any]]:
-        m = re.search(r"-(\d{4})\.pdf$", pdf_path.name)
-        if not m:
-            return None
-        year  = int(m.group(1))
-        stem  = pdf_path.name[: m.start()]
-        parts = stem.split("-", 1)
-        return {
-            "org":   parts[0],
-            "title": parts[1] if len(parts) >= 2 else "Security Report",
-            "year":  year,
-            "stem":  stem,
-        }
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# RESULT CLASSIFIER
-# ══════════════════════════════════════════════════════════════════════════════
-
-class ResultClassifier:
-    """
-    Determines the find type for a search result URL + snippet.
-
-    Evaluation order:
-      1. Any pdf_indicator in URL               → FIND_PDF
-      2. Any landing_page_indicator in URL      → FIND_LANDING
-      3. Any gated_page_signal in snippet       → FIND_LANDING (snippet confirms gating)
-      4. Otherwise                              → FIND_UNKNOWN
-
-    All pattern lists come from google-search-config.json →
-    find_type_classification, so no strings are hardcoded here.
-    """
-
-    def __init__(self, config: Config):
-        self.config = config
-
-    def classify(self, url: str, snippet: str) -> str:
-        url_l  = url.lower()
-        snip_l = snippet.lower()
-
-        for indicator in self.config.pdf_indicators:
-            if indicator.lower() in url_l:
-                return FIND_PDF
-
-        for indicator in self.config.landing_indicators:
-            if indicator.lower() in url_l:
-                return FIND_LANDING
-
-        for signal in self.config.gated_signals:
-            if signal.lower() in snip_l:
-                return FIND_LANDING
-
-        return FIND_UNKNOWN
-
-    def gated_bonus(self, snippet: str) -> int:
-        """Return the gated-page score bonus if snippet contains gating language."""
-        snip_l = snippet.lower()
-        for signal in self.config.gated_signals:
-            if signal.lower() in snip_l:
-                return self.config.gated_bonus
-        return 0
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# HEURISTIC VALIDATOR  (enhanced)
-# ══════════════════════════════════════════════════════════════════════════════
-
-class HeuristicValidator:
-    """
-    Scores a result using keyword signals + structural bonuses.
-
-    Enhancements over baseline:
-      - Org domain match bonus: +org_domain_match_bonus when result URL is on
-        the org's registered domain (parsed from README org_url column).
-      - PDF domain mismatch penalty: org_domain_mismatch_pdf_penalty applied to
-        FIND_PDF results whose domain does NOT match the org's registered domain.
-        Landing pages from third-party aggregators are common; raw PDFs from
-        unrelated hosts almost always indicate a false positive.
-      - Wrong-year-in-URL hard penalty: if the URL contains a 4-digit year that
-        is NOT the target year, apply wrong_year_in_url_penalty.  This catches
-        cases where a filetype:pdf search surfaces a previous edition.
-      - Self-reference reject: URLs pointing back to this repository are
-        immediately rejected as structural noise.
-      - Org name cross-check: if the org name does not appear (even loosely)
-        in the combined title+snippet text, apply a configurable penalty.
-
-    Find-type-aware bonuses (unchanged from baseline):
-      FIND_PDF     — pdf_url_bonus if URL has a PDF path pattern
-      FIND_LANDING — gated_bonus if snippet contains gating language
-
-    Returns (score, reject_reason).  reject_reason is non-empty only when
-    score == -999 (structural reject).
-    """
-
-    # Matches a 4-digit year embedded in a URL path segment or query string.
-    _YEAR_IN_URL_RE = re.compile(r"(?<!\d)(20\d{2})(?!\d)")
-
-    def __init__(self, config: Config, classifier: ResultClassifier,
-                 org_domains: OrgDomainIndex):
-        self.config      = config
-        self.classifier  = classifier
-        self.org_domains = org_domains
-
-    def score(self, url: str, title: str, snippet: str,
-              year: int, find_type: str,
-              task_stem: str = "") -> Tuple[int, str]:
-        url_l    = url.lower()
-        title_l  = title.lower()
-        combined = f"{url_l} {title_l} {snippet.lower()}"
-
-        # ── Self-reference reject ─────────────────────────────────────────
-        for ref_domain in self.config.self_reference_domains:
-            if ref_domain.lower() in url_l:
-                return -999, f"self-reference domain '{ref_domain}'"
-
-        # ── Feedback hard-reject URLs ─────────────────────────────────────
-        for blocked_url in getattr(self.config, "feedback_hard_reject_urls", []):
-            if blocked_url in url_l:
-                return -999, f"feedback hard-reject URL '{blocked_url[:60]}'"
-
-        # ── Feedback domain blocklist ─────────────────────────────────────
-        result_domain_early = OrgDomainIndex._extract_domain(url)
-        for blocked_domain in getattr(self.config, "feedback_blocked_domains", []):
-            if result_domain_early == blocked_domain or result_domain_early.endswith("." + blocked_domain):
-                return -999, f"feedback blocked domain '{blocked_domain}'"
-
-        # ── Feedback title reject patterns ────────────────────────────────
-        for pat in getattr(self.config, "feedback_reject_patterns", []):
-            try:
-                if re.search(pat, title_l, re.IGNORECASE):
-                    return -999, f"feedback title pattern '{pat[:40]}'"
-            except re.error:
-                pass  # Ignore malformed patterns from Gemini
-
-        # ── Structural rejects ────────────────────────────────────────────
-        for pat in self.config.url_reject_patterns:
-            if pat.lower() in url_l:
-                return -999, f"url pattern '{pat}'"
-
-        for term in self.config.financial_title_terms:
-            if term.lower() in title_l:
-                return -999, f"financial term '{term}'"
-
-        for term in self.config.exclude_terms:
-            if term.lower() in combined:
-                return -999, f"exclude term '{term}'"
-
-        total = 0
-
-        # ── Positive / negative keyword signals ───────────────────────────
-        for signal, w in self.config.positive_signals.items():
-            if signal.lower() in combined:
-                total += w
-
-        for signal, w in self.config.negative_signals.items():
-            if signal.lower() in combined:
-                total += w
-
-        # ── Year bonuses / penalties ──────────────────────────────────────
-        year_str = str(year)
-        if year_str in url_l:
-            total += self.config.year_in_url_bonus
-        if year_str in title_l:
-            total += self.config.year_in_title_bonus
-
-        # ── Title in URL bonus ────────────────────────────────────────────
-        title_slug = title.lower().replace(" ", "-")
-        title_slug_no_report = title.lower().replace(" report", "").replace(" ", "-")
-        if (title_slug and title_slug in url_l) or (title_slug_no_report and title_slug_no_report in url_l):
-            total += getattr(self.config, "title_in_url_bonus", 15)
-
-        # Wrong-year-in-URL penalty: URL contains a different 4-digit year.
-        # Only penalise once even if multiple years appear.
-        url_years = set(self._YEAR_IN_URL_RE.findall(url_l))
-        wrong_years = url_years - {year_str}
-        if wrong_years:
-            total += self.config.wrong_year_in_url_penalty
-            wrong = ", ".join(sorted(wrong_years))
-            print(f"    ⚠ Wrong year(s) in URL ({wrong}) — penalty {self.config.wrong_year_in_url_penalty}")
-
-        # ── Org domain anchoring ──────────────────────────────────────────
-        result_domain = OrgDomainIndex._extract_domain(url)
-        known_domain  = self.org_domains.get_domain(task_stem) if task_stem else None
-
-        if known_domain and result_domain:
-            if result_domain == known_domain or result_domain.endswith("." + known_domain):
-                total += self.config.org_domain_match_bonus
-            elif find_type == FIND_PDF:
-                # Raw PDFs from unrelated hosts are usually false positives;
-                # landing pages on aggregator sites can still be valid.
-                total += self.config.org_domain_mismatch_pdf_penalty
-                print(f"    ⚠ PDF domain mismatch: result={result_domain} known={known_domain}"
-                      f" — penalty {self.config.org_domain_mismatch_pdf_penalty}")
-
-        # ── Feedback domain trustlist bonus ───────────────────────────────
-        for trusted_domain in getattr(self.config, "feedback_trusted_domains", []):
-            if result_domain == trusted_domain or result_domain.endswith("." + trusted_domain):
-                bonus = getattr(self.config, "feedback_trust_bonus", 10)
-                total += bonus
-                break
-
-        # ── Org-specific feedback signals ─────────────────────────────────
-        org_l = task_stem.split("-")[0].lower() if task_stem else ""
-        org_sigs = getattr(self.config, "feedback_org_signals", {}).get(org_l, {})
-        for signal, w in org_sigs.get("positive", {}).items():
-            if signal.lower() in combined:
-                total += int(w)
-        for signal, w in org_sigs.get("negative", {}).items():
-            if signal.lower() in combined:
-                total += int(w)
-
-        # ── Find-type bonuses ─────────────────────────────────────────────
-        if find_type == FIND_PDF:
-            for pat in self.config.pdf_path_patterns:
-                if pat.lower() in url_l:
-                    total += self.config.pdf_url_bonus
+        # 1. Predictive year-swap probe (fast, zero LLM cost)
+        hub_years = sorted(extract_url_years(hub_url))
+        for prev_year in reversed(hub_years):
+            if prev_year < target_year:
+                swapped = hub_url.replace(str(prev_year), target_s)
+                if swapped != hub_url:
+                    candidates.append(swapped)
                     break
-        elif find_type == FIND_LANDING:
-            total += self.classifier.gated_bonus(snippet)
 
-        return total, ""
+        # 2. If hub_url itself is an HTML page, parse links for target_year
+        if not urlparse(hub_url).path.lower().endswith(".pdf"):
+            evidence, err = self.fetch_evidence(hub_url)
+            if evidence and evidence["url_type"] == FIND_LANDING:
+                tokens = slug_tokens(source.get("title", ""))
+                scored_links: List[Tuple[int, str]] = []
+                for link in evidence.get("links", []):
+                    l_url = link["url"]
+                    l_anchor = link["anchor"].lower()
+                    if canon and not domain_matches(l_url, canon, self.config.multi_part_tlds):
+                        continue
+                    if is_domain_blocked(l_url, self.config.blocked_domains, self.config.multi_part_tlds):
+                        continue
+                    if is_path_rejected(l_url, self.config.rejected_path_patterns):
+                        continue
+                    if is_bare_homepage(l_url):
+                        continue
+                    combined_l = f"{unquote(l_url).lower()} {l_anchor}"
+                    if target_s not in combined_l:
+                        continue
+                    conflict = has_conflicting_url_year(l_url, target_year)
+                    if conflict:
+                        continue
+                    score = 0
+                    if ".pdf" in urlparse(l_url).path.lower():
+                        score += 10
+                    if target_s in unquote(l_url):
+                        score += 5
+                    score += sum(2 for tok in tokens if tok in combined_l)
+                    if score >= 5:
+                        scored_links.append((score, l_url))
+                scored_links.sort(key=lambda pair: pair[0], reverse=True)
+                for _, l_url in scored_links[: self.config.max_grounded_candidates]:
+                    if l_url not in candidates:
+                        candidates.append(l_url)
+            elif err:
+                print(f"    [Hub] Could not inspect {hub_url[:70]}: {err}")
+
+        return candidates[: self.config.max_grounded_candidates + 1]
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# GOOGLE SEARCHER  (two-pass)
+# GEMINI GROUNDED SEARCH & FAIL-CLOSED VALIDATION
 # ══════════════════════════════════════════════════════════════════════════════
 
-class GoogleSearcher:
-    """
-    Executes searches against the Google Custom Search JSON API.
+class QuotaExhaustedError(RuntimeError):
+    """Raised when all Gemini fallback models exhaust quota limits."""
 
-    Two-pass strategy per task:
-      Pass 1 — PDF query (filetype:pdf)
-        Finds direct PDF download links.  If any result scores above the
-        threshold, Pass 2 is skipped for this task to conserve API quota.
 
-      Pass 2 — Landing page query (no filetype filter)
-        Runs only when Pass 1 finds nothing actionable.  Surfaces gated
-        pages, resource hubs, and download landing pages.
+class GeminiGroundedClient:
+    """Runs Gemini Google Search grounding and fail-closed evidence verification."""
 
-    Returns a merged, deduplicated list of annotated result dicts, each
-    tagged with the search pass that found it ("pdf" or "landing").
-    """
+    def __init__(self, config: ConfigLoader) -> None:
+        self.config = config
+        api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+        if not api_key:
+            raise RuntimeError("Missing required environment variable 'GEMINI_API_KEY'.")
+        if genai is None or genai_types is None:
+            raise RuntimeError("Missing required package 'google-genai'. Install via install-task-dependencies.py.")
+        self.client = genai.Client(api_key=api_key)
 
-    def __init__(self, config: Config):
-        self.config  = config
-        self.api_key = os.environ.get(config.gs_env_api_key, "")
-        self.cse_id  = os.environ.get(config.gs_env_cse_id,  "")
-        if not self.api_key or not self.cse_id:
-            raise RuntimeError(
-                f"Missing credentials: set {config.gs_env_api_key} "
-                f"and {config.gs_env_cse_id}"
+    def _build_gen_config(
+        self, gen_cfg: Dict[str, Any], use_grounding: bool, include_thinking: bool = True
+    ) -> Any:
+        kwargs: Dict[str, Any] = {
+            "temperature": float(gen_cfg.get("temperature", 0.0)),
+            "top_p": float(gen_cfg.get("top_p", 0.95)),
+            "max_output_tokens": int(gen_cfg.get("max_output_tokens", 1024)),
+        }
+        if "top_k" in gen_cfg:
+            kwargs["top_k"] = int(gen_cfg["top_k"])
+        if use_grounding:
+            kwargs["tools"] = [genai_types.Tool(google_search=genai_types.GoogleSearch())]
+        if include_thinking and "thinking_budget" in gen_cfg and hasattr(genai_types, "ThinkingConfig"):
+            kwargs["thinking_config"] = genai_types.ThinkingConfig(
+                thinking_budget=int(gen_cfg["thinking_budget"])
             )
+        return genai_types.GenerateContentConfig(**kwargs)
 
-    def search_task(
-        self,
-        task: Dict[str, Any],
-        classifier: ResultClassifier,
-        validator: HeuristicValidator,
-    ) -> Tuple[Optional[Dict[str, Any]], str]:
-        """
-        Run Pass 1 (PDF) then, if nothing passes threshold, Pass 2 (landing).
-        Returns (best_candidate_or_None, pass_used).
-        """
-        year = task["target_year"]
-        stem = task.get("stem", "")
+    def _call_with_fallback(
+        self, prompt: str, gen_cfg: Dict[str, Any], use_grounding: bool
+    ) -> Any:
+        saw_quota = False
+        include_thinking = True
+        for model_name in self.config.models:
+            delay = self.config.retry_initial_delay
+            for attempt in range(1, max(self.config.retry_max, self.config.quota_max) + 1):
+                try:
+                    return self.client.models.generate_content(
+                        model=model_name,
+                        contents=prompt,
+                        config=self._build_gen_config(gen_cfg, use_grounding, include_thinking),
+                    )
+                except Exception as exc:
+                    err_str = str(exc)
+                    err_l = err_str.lower()
+                    if "401" in err_l or "403" in err_l or "api_key_invalid" in err_l:
+                        raise RuntimeError(f"Gemini auth error: {err_str[:160]}") from exc
+                    if include_thinking and "thinking" in err_l and ("invalid" in err_l or "unsupported" in err_l or "400" in err_l):
+                        include_thinking = False
+                        continue
+                    if "429" in err_l or "resource_exhausted" in err_l or "quota" in err_l:
+                        saw_quota = True
+                        if attempt >= self.config.quota_max:
+                            print(f"    [Gemini] Quota exhausted on {model_name}; trying fallback.")
+                            break
+                        api_delay = parse_retry_delay_seconds(err_str)
+                        wait = api_delay if api_delay is not None else min(
+                            self.config.quota_initial_delay * (self.config.quota_backoff ** (attempt - 1)),
+                            self.config.quota_max_delay,
+                        )
+                        print(f"    [Gemini] 429 on {model_name} — sleeping {wait:.0f}s (attempt {attempt}/{self.config.quota_max})")
+                        time.sleep(wait)
+                        continue
+                    if attempt < self.config.retry_max:
+                        print(f"    [Gemini] Transient error on {model_name}: {err_str[:90]} — retry in {delay:.0f}s")
+                        time.sleep(delay)
+                        delay = min(delay * self.config.retry_backoff, self.config.retry_max_delay)
+                        continue
+                    print(f"    [Gemini] Giving up on {model_name}: {err_str[:120]}")
+                    break
+        if saw_quota:
+            raise QuotaExhaustedError("All Gemini discovery models exhausted quota.")
+        return None
 
-        # Pass 1 — PDF
-        print(f"  Pass 1 (PDF):     ", end="", flush=True)
-        raw_pdf = self._query(self.config.gs_pdf_query, task)
-        best_pdf, best_pdf_score = self._best_result(
-            raw_pdf, year, classifier, validator, "pdf", stem
+    def grounded_search(
+        self, source: Dict[str, Any], target_year: int, fetcher: HttpFetcher
+    ) -> List[str]:
+        """Tier 2: Queries Gemini with Google Search grounding and returns verified chunk URLs."""
+        canon = (source.get("canonical_domain") or "").strip()
+        search_hint = (
+            f'site:{canon} "{source["org"]}" "{source["title"]}" {target_year}'
+            if canon
+            else f'"{source["org"]}" "{source["title"]}" {target_year} annual security report filetype:pdf'
         )
-
-        if best_pdf is not None and best_pdf_score >= self.config.score_threshold:
-            print(f"  ✓ PDF result (score {best_pdf_score})")
-            return best_pdf, "pdf"
-
-        # Pass 2 — Landing page (only if PDF pass came up empty)
-        print(f"  Pass 2 (landing): ", end="", flush=True)
-        raw_landing = self._query(self.config.gs_landing_query, task)
-
-        # Deduplicate: skip any URL already seen in Pass 1
-        seen_urls = {r["url"] for r in raw_pdf}
-        raw_landing = [r for r in raw_landing if r["url"] not in seen_urls]
-
-        best_land, best_land_score = self._best_result(
-            raw_landing, year, classifier, validator, "landing", stem
+        prompt = self.config.grounded_search_prompt.format(
+            org=source["org"],
+            title=source["title"],
+            year=target_year,
+            canonical_domain=canon or "(unknown — require authoritative primary publisher)",
+            search_hint=search_hint,
+            existing_years=", ".join(str(y) for y in source.get("existing_years", [])) or "none",
         )
+        resp = self._call_with_fallback(prompt, self.config.search_gen_cfg, use_grounding=True)
+        if resp is None:
+            return []
 
-        if best_land is not None and best_land_score >= self.config.score_threshold:
-            print(f"  ✓ Landing page result (score {best_land_score})")
-            return best_land, "landing"
+        raw_urls: List[str] = []
+        # 1. Prefer grounded source chunks directly from search metadata (never hallucinated)
+        candidates = getattr(resp, "candidates", None) or []
+        if candidates:
+            gm = getattr(candidates[0], "grounding_metadata", None)
+            chunks = getattr(gm, "grounding_chunks", None) or []
+            for chunk in chunks:
+                web = getattr(chunk, "web", None)
+                uri = getattr(web, "uri", "") if web else ""
+                if uri:
+                    raw_urls.append(uri)
 
-        # Return whichever scored higher, even if below threshold, so the
-        # caller can log it with the actual score for debugging.
-        if best_pdf is not None and (best_land is None or best_pdf_score >= best_land_score):
-            return best_pdf, "pdf"
-        if best_land is not None:
-            return best_land, "landing"
+        # 2. Check model JSON suggestion first in ordering (only kept if matching domain/chunks)
+        model_json = parse_json_object(getattr(resp, "text", "") or "")
+        suggested_url = ""
+        if model_json and model_json.get("found") and isinstance(model_json.get("candidate_url"), str):
+            suggested_url = model_json["candidate_url"].strip()
 
-        print(f"  ⊘ No results")
-        return None, "none"
+        ordered_resolved: List[str] = []
+        seen_norm: Set[str] = set()
 
-    def _best_result(
+        def add_resolved(u: str) -> None:
+            resolved = fetcher.resolve_url(u)
+            if not resolved:
+                return
+            norm = normalize_url(resolved)
+            if norm not in seen_norm:
+                seen_norm.add(norm)
+                ordered_resolved.append(resolved)
+
+        # Resolve grounding chunks first so we never accept a hallucinated URL
+        for uri in raw_urls[: self.config.max_grounded_candidates * 2]:
+            add_resolved(uri)
+
+        if suggested_url and is_safe_public_http_url(suggested_url):
+            sug_norm = normalize_url(suggested_url)
+            if sug_norm in seen_norm:
+                # Promote model-picked URL to front
+                ordered_resolved.sort(key=lambda u: 0 if normalize_url(u) == sug_norm else 1)
+            elif canon and domain_matches(suggested_url, canon, self.config.multi_part_tlds):
+                # Allow direct on-domain suggestion if it resolves cleanly via HTTP fetch later
+                ordered_resolved.insert(0, suggested_url)
+
+        return ordered_resolved[: self.config.max_grounded_candidates * 2]
+
+    def validate_candidate(
         self,
-        raw: List[Dict[str, Any]],
-        year: int,
-        classifier: ResultClassifier,
-        validator: HeuristicValidator,
-        pass_label: str,
-        task_stem: str = "",
-    ) -> Tuple[Optional[Dict[str, Any]], int]:
-        """Score all results from one pass; return (best_dict, best_score)."""
-        best: Optional[Dict[str, Any]] = None
-        best_score = -9999
+        source: Dict[str, Any],
+        target_year: int,
+        evidence: Dict[str, Any],
+        existing_years: List[int],
+        existing_org_year_files: List[str],
+    ) -> Dict[str, Any]:
+        """Fail-closed evidence verification against actual fetched PDF/HTML content."""
+        if not evidence.get("has_extractable_text"):
+            return {
+                "verdict": "REJECT",
+                "confidence": 0.0,
+                "reason": "No extractable text from fetched document.",
+                "evidence_quote": "",
+            }
+        prompt = self.config.validation_prompt.format(
+            org=source["org"],
+            canonical_domain=source.get("canonical_domain") or "(unknown)",
+            title=source["title"],
+            year=target_year,
+            existing_years=", ".join(str(y) for y in existing_years) or "none",
+            existing_org_year_files=", ".join(existing_org_year_files) or "none",
+            url=evidence["url"],
+            url_type=evidence["url_type"],
+            content_type=evidence["content_type"],
+            actual_title=evidence.get("title", "(empty)"),
+            pdf_metadata=evidence.get("pdf_metadata", "none"),
+            excerpt=evidence.get("excerpt", "")[: self.config.max_excerpt_chars],
+        )
+        resp = self._call_with_fallback(prompt, self.config.validation_gen_cfg, use_grounding=False)
+        if resp is None:
+            return {"verdict": "REJECT", "confidence": 0.0, "reason": "Gemini validation failed (fail-closed).", "evidence_quote": ""}
 
-        for item in raw:
-            url     = item["url"]
-            title   = item["title"]
-            snippet = item["snippet"]
+        parsed = parse_json_object(getattr(resp, "text", "") or "")
+        if not parsed:
+            return {"verdict": "REJECT", "confidence": 0.0, "reason": "Unparseable Gemini JSON (fail-closed).", "evidence_quote": ""}
 
-            if any(d.lower() in url.lower() for d in self.config.gs_skip_domains):
-                continue
+        # Enforce hard fail-closed invariants regardless of text verdict
+        verdict = str(parsed.get("verdict", "REJECT")).upper()
+        match_org = bool(parsed.get("match_org", False))
+        detected_year = parsed.get("detected_year")
+        is_recurring = bool(parsed.get("is_recurring_annual_report", False))
+        is_dup = bool(parsed.get("is_duplicate", False))
+        try:
+            confidence = float(parsed.get("confidence", 0.0))
+        except (TypeError, ValueError):
+            confidence = 0.0
 
-            find_type = classifier.classify(url, snippet)
-            score, reject_reason = validator.score(
-                url, title, snippet, year, find_type, task_stem
+        accepted = (
+            verdict == "ACCEPT"
+            and match_org
+            and detected_year == target_year
+            and is_recurring
+            and not is_dup
+            and confidence >= self.config.min_confidence
+        )
+        parsed["accepted"] = accepted
+        parsed["confidence"] = confidence
+        if not accepted and verdict == "ACCEPT":
+            parsed["verdict"] = "REJECT"
+            parsed["reason"] = (
+                f"Fail-closed gate blocked ACCEPT (match_org={match_org}, "
+                f"detected_year={detected_year}, recurring={is_recurring}, "
+                f"dup={is_dup}, confidence={confidence:.2f} < {self.config.min_confidence:.2f})"
             )
-
-            if score == -999:
-                print(f"    ✗ Rejected ({reject_reason}): {url[:60]}")
-                continue
-
-            if score > best_score:
-                best_score = score
-                best = {
-                    "url":       url,
-                    "title":     title,
-                    "snippet":   snippet,
-                    "find_type": find_type,
-                    "pass":      pass_label,
-                    "score":     score,
-                }
-
-        if best is not None:
-            print(f"best: {best['url'][:60]} [{best['find_type']}] score={best_score}")
-        else:
-            print("no results")
-
-        return best, best_score
-
-    def _query(self, template: str, task: Dict[str, Any]) -> List[Dict[str, Any]]:
-        """Issue one API call and return raw result items."""
-        q = (template
-             .replace("{organization}", task["org"])
-             .replace("{title}",        task["title"])
-             .replace("{year}",         str(task["target_year"])))
-        print(f"'{q[:80]}'... ", end="", flush=True)
-
-        delay = self.config.gs_initial_delay
-        for attempt in range(1, self.config.gs_max_retries + 1):
-            try:
-                resp = requests.get(
-                    self.config.gs_base_url,
-                    params={"key": self.api_key, "cx": self.cse_id,
-                            "q": q, "num": self.config.gs_num_results},
-                    timeout=self.config.gs_timeout,
-                )
-                if resp.status_code == 200:
-                    return [
-                        {"url": i.get("link",""), "title": i.get("title",""),
-                         "snippet": i.get("snippet","")}
-                        for i in resp.json().get("items", [])
-                        if i.get("link")
-                    ]
-                if resp.status_code == 429:
-                    print(f"rate limited, waiting {delay:.0f}s... ", end="", flush=True)
-                    time.sleep(delay)
-                    delay = min(delay * self.config.gs_backoff_mult, self.config.gs_max_delay)
-                else:
-                    print(f"HTTP {resp.status_code}")
-                    return []
-            except Exception as e:
-                if attempt < self.config.gs_max_retries:
-                    time.sleep(delay)
-                    delay = min(delay * self.config.gs_backoff_mult, self.config.gs_max_delay)
-                else:
-                    print(f"error: {str(e)[:60]}")
-        return []
+        return parsed
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# GITHUB ISSUE CREATOR  (enhanced deduplication)
+# VIRUSTOTAL HASH LOOKUP (OPTIONAL, DIRECT PDF ONLY)
+# ══════════════════════════════════════════════════════════════════════════════
+
+class VirusTotalHashLookup:
+    """Opportunistic VirusTotal v3 SHA-256 hash lookup using already-downloaded PDF hash."""
+
+    def __init__(self, api_key: str, config: ConfigLoader) -> None:
+        self.api_key = api_key
+        self.base_url = config.vt_api_base_url.rstrip("/")
+        self.user_agent = config.vt_user_agent
+        self.rate_sleep = config.vt_rate_sleep
+        self.timeout = config.http_timeout
+
+    def lookup(self, sha256: str) -> Dict[str, Any]:
+        report_url = f"https://www.virustotal.com/gui/file/{sha256}"
+        try:
+            resp = requests.get(
+                f"{self.base_url}/files/{sha256}",
+                headers={"x-apikey": self.api_key, "User-Agent": self.user_agent, "Accept": "application/json"},
+                timeout=self.timeout,
+            )
+            if resp.status_code != 200:
+                return {"status": "failed", "reason": f"HTTP {resp.status_code}", "sha256": sha256, "report_url": report_url, "verdict": ""}
+            stats = resp.json().get("data", {}).get("attributes", {}).get("last_analysis_stats", {})
+            mal = int(stats.get("malicious", 0))
+            susp = int(stats.get("suspicious", 0))
+            total = sum(int(v) for v in stats.values())
+            verdict = "Malicious" if mal > 0 else "Suspicious" if susp > 0 else "Clean"
+            return {
+                "status": "success",
+                "verdict": verdict,
+                "malicious_count": mal,
+                "suspicious_count": susp,
+                "total_engines": total,
+                "sha256": sha256,
+                "report_url": report_url,
+            }
+        except requests.RequestException as exc:
+            return {"status": "failed", "reason": str(exc)[:100], "sha256": sha256, "report_url": report_url, "verdict": ""}
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# GITHUB ISSUE CREATOR (PAGINATED DEDUP + MOBILE-FIRST TRIAGE CARD)
 # ══════════════════════════════════════════════════════════════════════════════
 
 class IssueCreator:
-    """
-    Creates GitHub issues for discovery candidates.
-    Issue body and labels vary by find_type so reviewers immediately know
-    whether the report is a direct PDF or a gated landing page.
-
-    Deduplication now checks both open AND recently-closed issues so
-    previously-reviewed findings don't resurface.
-    """
+    """Creates concise, high-confidence mobile-ready triage issues with full paginated dedup."""
 
     API = "https://api.github.com"
 
-    def __init__(self, token: str, repo: str, score_threshold: int):
-        self.headers = {
-            "Authorization": f"token {token}",
-            "Accept":        "application/vnd.github.v3+json",
-        }
-        self.repo      = repo
-        self.threshold = score_threshold
-        self._seen_titles: Optional[List[str]] = None
+    def __init__(self, token: str, repo: str, config: ConfigLoader) -> None:
+        self.repo = repo
+        self.config = config
+        self.headers = {"Authorization": f"token {token}", "Accept": "application/vnd.github.v3+json"}
+        self._seen_urls: Optional[Set[str]] = None
+        self._seen_stem_years: Optional[Set[Tuple[str, int]]] = None
 
-    def _fetch_seen_titles(self) -> List[str]:
-        """
-        Fetch titles from open issues AND recently-closed issues (last 200)
-        so that previously-reviewed candidates are not re-created.
-        """
-        if self._seen_titles is not None:
-            return self._seen_titles
-
-        titles: List[str] = []
-
+    def _load_existing_issues(self) -> None:
+        if self._seen_urls is not None and self._seen_stem_years is not None:
+            return
+        self._seen_urls = set()
+        self._seen_stem_years = set()
         for state in ("open", "closed"):
-            try:
-                resp = requests.get(
-                    f"{self.API}/repos/{self.repo}/issues",
-                    headers=self.headers,
-                    params={
-                        "state":    state,
-                        "labels":   "report-suggestion",
-                        "per_page": 100,
-                    },
-                    timeout=15,
-                )
-                if resp.status_code == 200:
-                    titles.extend(i.get("title", "").lower() for i in resp.json())
-                else:
-                    print(f"  ! Could not fetch {state} issues: HTTP {resp.status_code}")
-            except Exception as e:
-                print(f"  ! Could not fetch {state} issues: {e}")
+            for page in range(1, 11):
+                try:
+                    resp = requests.get(
+                        f"{self.API}/repos/{self.repo}/issues",
+                        headers=self.headers,
+                        params={
+                            "state": state,
+                            "labels": self.config.report_suggestion_label,
+                            "per_page": 100,
+                            "page": page,
+                        },
+                        timeout=self.config.http_timeout,
+                    )
+                    if resp.status_code != 200:
+                        break
+                    items = resp.json()
+                    if not items:
+                        break
+                    for issue in items:
+                        body = issue.get("body") or ""
+                        title = issue.get("title") or ""
+                        um = re.search(r"\|\s*\*\*URL\*\*\s*\|\s*([^|]+?)\s*\|", body)
+                        if um:
+                            self._seen_urls.add(url_fingerprint(um.group(1).strip()))
+                        sm = re.search(r"\|\s*\*\*Series Stem\*\*\s*\|\s*`?([^`|]+?)`?\s*\|", body)
+                        ym = re.search(r"\|\s*\*\*Year\*\*\s*\|\s*(\d{4})\s*\|", body)
+                        if sm and ym:
+                            self._seen_stem_years.add((sm.group(1).strip().lower(), int(ym.group(1))))
+                        elif title:
+                            tm = re.match(r"\[Report Discovery\]\s+(.+?)\s+(\d{4})\s+[—-]", title)
+                            if tm:
+                                self._seen_stem_years.add((tm.group(1).strip().lower(), int(tm.group(2))))
+                    if len(items) < 100:
+                        break
+                except requests.RequestException:
+                    break
+        print(f"Issue dedup index: {len(self._seen_urls)} URL(s), {len(self._seen_stem_years)} series-year pair(s)")
 
-        self._seen_titles = titles
-        print(f"  Dedup index: {len(titles)} issue title(s) loaded (open + closed)")
-        return self._seen_titles
-
-    def issue_exists(self, org: str, year: int) -> bool:
-        fragment = f"{org} {year}".lower()
-        if any(fragment in t for t in self._fetch_seen_titles()):
-            print(f"  ⊘ Issue already exists (open or closed) for {org} {year}")
+    def is_duplicate(self, stem: str, org: str, target_year: int, url: str) -> bool:
+        self._load_existing_issues()
+        assert self._seen_urls is not None and self._seen_stem_years is not None
+        if url_fingerprint(url) in self._seen_urls:
             return True
-        return False
+        if (stem.lower(), target_year) in self._seen_stem_years:
+            return True
+        return (org.lower(), target_year) in self._seen_stem_years
 
-    def create(self, candidate: Dict[str, Any]) -> bool:
-        org       = candidate["org"]
-        year      = candidate["target_year"]
-        find_type = candidate["find_type"]
-
-        if self.issue_exists(org, year):
-            return False
-
-        tier_label = {
-            TIER_CURRENT: "🔴 Current year",
-            TIER_STALE:   "🟡 One year stale",
-            TIER_OLD:     "🔵 Older gap",
-        }.get(candidate["tier"], candidate["tier"])
-
-        # Find-type label and reviewer guidance
-        if find_type == FIND_PDF:
-            type_badge   = "📥 Direct PDF"
-            type_guidance = (
-                "A direct PDF link was found. Verify the URL is publicly accessible "
-                "and the file downloads correctly before adding to the repository.\n\n"
-                "**Important:** Confirm the PDF is from the organisation's own domain "
-                "and matches the expected year — automated searches can occasionally "
-                "surface older editions or third-party mirrors."
-            )
-        elif find_type == FIND_LANDING:
-            type_badge   = "🔒 Gated Landing Page"
-            type_guidance = (
-                "This report appears to be behind a gated landing page requiring "
-                "form submission to access the PDF. This is exactly the type of "
-                "report this repository aims to make freely available.\n\n"
-                "**Reviewer options:**\n"
-                "- Search for a direct PDF link (try appending `filetype:pdf` to the report name in Google)\n"
-                "- Check if the PDF is archived at web.archive.org\n"
-                "- Check the vendor's press release or blog for a direct link\n"
-                "- Submit the form to retrieve the PDF, then upload it"
-            )
-        else:
-            type_badge   = "❓ Unclassified"
-            type_guidance = (
-                "The URL could not be classified as a direct PDF or a gated page. "
-                "Verify manually whether this resolves to a downloadable report."
-            )
-
-        # Surface the known org domain if available so reviewers can sanity-check
-        known_domain = candidate.get("known_domain", "")
-        domain_note  = (
-            f"\n| **Org's Known Domain** | `{known_domain}` |"
-            if known_domain else ""
+    def create(
+        self,
+        stem: str,
+        source: Dict[str, Any],
+        target_year: int,
+        evidence: Dict[str, Any],
+        ai_result: Dict[str, Any],
+        existing_org_year_files: List[str],
+        vt_result: Optional[Dict[str, Any]],
+    ) -> Optional[int]:
+        org = source["org"]
+        title = source["title"]
+        url = evidence["url"]
+        url_type = evidence["url_type"]
+        canon = source.get("canonical_domain") or ""
+        matched = domain_matches(url, canon, self.config.multi_part_tlds) if canon else False
+        domain_badge = (
+            f"✅ `{canon}`" if matched else f"⚠️ No known canonical domain"
         )
-
-        # ── VirusTotal block (only present for FIND_PDF candidates) ───────
-        vt_result  = candidate.get("vt_result")
+        type_badge = "📥 Direct PDF" if url_type == FIND_PDF else "🔒 Landing Page (may need PDF upload)"
+        existing_note = (
+            f"\n| **Other {target_year} Org Files** | {', '.join(f'`{f}`' for f in existing_org_year_files)} |"
+            if existing_org_year_files
+            else ""
+        )
         vt_section = ""
         if vt_result:
-            vt_status = vt_result.get("status", "")
-            if vt_status == "success":
-                verdict          = vt_result["verdict"]
-                malicious        = vt_result["malicious_count"]
-                suspicious       = vt_result["suspicious_count"]
-                total            = vt_result["total_engines"]
-                vt_report_url    = vt_result["report_url"]
-                sha256           = vt_result["sha256"]
-                verdict_icon     = ("❌" if verdict == "Malicious"
-                                    else "⚠️" if verdict == "Suspicious"
-                                    else "✅")
+            if vt_result.get("status") == "success":
+                v = vt_result["verdict"]
+                icon = "❌" if v == "Malicious" else "⚠️" if v == "Suspicious" else "✅"
                 vt_section = (
-                    f"\n\n---\n\n"
-                    f"### 🛡️ VirusTotal Pre-Scan\n\n"
-                    f"| Field | Value |\n"
-                    f"|-------|-------|\n"
-                    f"| **Verdict** | {verdict_icon} {verdict} |\n"
-                    f"| **Detections** | {malicious + suspicious} / {total} engines |\n"
-                    f"| **SHA-256** | `{sha256}` |\n"
-                    f"| **Full Report** | [🔗 View on VirusTotal]({vt_report_url}) |\n"
+                    f"\n| **VirusTotal** | {icon} {v} ({vt_result['malicious_count'] + vt_result['suspicious_count']}/{vt_result['total_engines']}) "
+                    f"— [Report]({vt_result['report_url']}) |"
                 )
-                if verdict == "Malicious":
-                    vt_section += (
-                        f"\n> ❌ **This PDF was flagged as Malicious by {malicious} engine(s). "
-                        f"Do NOT add this file to the repository without thorough manual review.**\n"
-                    )
-                elif verdict == "Suspicious":
-                    vt_section += (
-                        f"\n> ⚠️ **This PDF was flagged as Suspicious by {suspicious} engine(s). "
-                        f"Review the VirusTotal report before adding this file.**\n"
-                    )
-            elif vt_status == "failed":
-                reason = vt_result.get("reason", "unknown error")
-                vt_report_url = vt_result.get("report_url", "")
-                sha256 = vt_result.get("sha256", "")
-                vt_section = (
-                    f"\n\n---\n\n"
-                    f"### 🛡️ VirusTotal Pre-Scan\n\n"
-                    f"⚠️ Automated scan fallback: `{reason[:200]}`\n\n"
-                    f"| Field | Value |\n"
-                    f"|-------|-------|\n"
-                    f"| **SHA-256** | `{sha256}` |\n"
-                    f"| **Full Report** | [🔗 View on VirusTotal]({vt_report_url}) |\n\n"
-                    f"Manually verify the PDF using the link before adding it to the repository.\n"
-                )
+            else:
+                vt_section = f"\n| **VirusTotal** | ⚠️ Lookup unavailable ({vt_result.get('reason', 'error')}) |"
 
-        # Gemini validation note
-        gem_verdict = candidate.get("gemini_verdict", "")
-        gem_reason  = candidate.get("gemini_reason", "")
-        gemini_note = ""
-        if gem_verdict == "ACCEPT":
-            gemini_note = f"\n| **AI Pre-Check** | ✅ Validated — {gem_reason} |"
-        elif gem_verdict == "UNCERTAIN":
-            gemini_note = f"\n| **AI Pre-Check** | ⚠️ Uncertain — {gem_reason} |"
+        quote = str(ai_result.get("evidence_quote") or "").replace("\n", " ").strip()[:240]
+        quote_block = f"\n**Verified Evidence Quote:**\n> {quote}\n" if quote else ""
+        actual_title = str(evidence.get("title") or "").replace("|", " ").strip()[:180]
+        issue_title = f"[Report Discovery] {org} {target_year} — {title}"
 
-        issue_title = f"[Report Discovery] {org} {year} — {candidate['title']}"
         body = (
-            f"## 📄 New Security Report Discovered\n\n"
+            f"## 📄 Verified Report Discovery\n\n"
             f"| Field | Value |\n"
             f"|-------|-------|\n"
             f"| **Organization** | {org} |\n"
-            f"| **Year** | {year} |\n"
-            f"| **Report** | {candidate['title']} |\n"
-            f"| **URL** | {candidate['url']} |\n"
-            f"| **Type** | {type_badge} |"
-            f"{domain_note}"
-            f"{gemini_note}\n"
-            f"| **Heuristic Score** | {candidate['score']} (threshold: {self.threshold}) |\n"
-            f"| **Priority** | {tier_label} (repo latest: {candidate['latest_year']}) |\n\n"
-            f"**Snippet:**\n> {candidate['snippet'][:400]}\n\n"
-            f"---\n\n"
-            f"### 🔍 Reviewer Notes\n\n"
-            f"{type_guidance}"
-            f"{vt_section}\n\n"
+            f"| **Report** | {title} |\n"
+            f"| **Year** | {target_year} |\n"
+            f"| **Series Stem** | `{stem}` |\n"
+            f"| **URL** | {url} |\n"
+            f"| **Type** | {type_badge} |\n"
+            f"| **Extracted Title** | {actual_title or '_(none)_'} |\n"
+            f"| **Domain Check** | {domain_badge} |\n"
+            f"| **AI Confidence** | {ai_result['confidence']:.0%} ({ai_result.get('reason', '')[:140]}) |"
+            f"{existing_note}"
+            f"{vt_section}\n"
+            f"{quote_block}\n"
             f"---\n"
             f"### 📋 Quick Triage\n"
-            f"Check one of the boxes below to instantly triage this issue:\n"
-            f"- [ ] **Accept** (True Positive - auto-ingest)\n"
-            f"- [ ] **Duplicate** (Already in repo)\n"
-            f"- [ ] **False Positive** (Unrelated report)\n"
-            f"- [ ] **Mismatch** (Correct org, wrong year/topic)\n\n"
+            f"Check one box to act immediately from mobile:\n"
+            f"- [ ] **Accept** (add to repo)\n"
+            f"- [ ] **Wrong Report / Year** (reject URL)\n"
+            f"- [ ] **Already in Repo** (duplicate)\n"
+            f"- [ ] **Stop Tracking** (pause this series)\n\n"
             f"---\n"
-            f"*Auto-discovered by the Security Report Discovery workflow.*"
+            f"*Auto-discovered by Discovery v2 (Hub check + Gemini Google Search grounding).*"
         )
 
-        # Use a find-type specific label so issues can be filtered in the UI
-        ft_label = {
-            FIND_PDF:     "direct-pdf",
-            FIND_LANDING: "gated-report",
-            FIND_UNKNOWN: "unclassified-find",
-        }.get(find_type, "automated")
-
-        # Append a safety label when VT flagged the PDF so it stands out in triage
-        extra_labels = []
-        vt_verdict = (vt_result or {}).get("verdict", "")
-        if vt_verdict in ("Malicious", "Suspicious"):
-            extra_labels.append("malicious-pdf" if vt_verdict == "Malicious" else "suspicious-pdf")
-
-        issue_labels = ["report-suggestion", "automated", ft_label] + extra_labels
+        labels = list(self.config.issue_labels.get("base", [self.config.report_suggestion_label, "automated"]))
+        labels.append(
+            self.config.issue_labels.get("direct_pdf", "direct-pdf")
+            if url_type == FIND_PDF
+            else self.config.issue_labels.get("landing_page", "gated-report")
+        )
+        if vt_result and vt_result.get("verdict") == "Suspicious":
+            labels.append(self.config.issue_labels.get("suspicious_pdf", "suspicious-pdf"))
 
         try:
             resp = requests.post(
                 f"{self.API}/repos/{self.repo}/issues",
                 headers=self.headers,
-                json={"title": issue_title, "body": body,
-                      "labels": issue_labels},
-                timeout=15,
+                json={"title": issue_title, "body": body, "labels": labels},
+                timeout=self.config.http_timeout,
             )
             if resp.status_code == 201:
-                html_url = resp.json().get("html_url", "")
-                print(f"  ✓ Created issue [{find_type}]: {issue_title[:60]}")
-                if html_url:
-                    print(f"    {html_url}")
-                self._seen_titles.append(issue_title.lower())
-                return True
-            else:
-                print(f"  ! Failed to create issue: HTTP {resp.status_code}")
-                return False
-        except Exception as e:
-            print(f"  ! Error creating issue: {str(e)[:80]}")
-            return False
+                num = int(resp.json().get("number", 0))
+                print(f"  ✓ Created issue #{num}: {issue_title}")
+                self._load_existing_issues()
+                assert self._seen_urls is not None and self._seen_stem_years is not None
+                self._seen_urls.add(url_fingerprint(url))
+                self._seen_stem_years.add((stem.lower(), target_year))
+                return num
+            print(f"  ! Issue creation failed: HTTP {resp.status_code} {resp.text[:160]}", file=sys.stderr)
+            return None
+        except requests.RequestException as exc:
+            print(f"  ! Issue creation error: {exc}", file=sys.stderr)
+            return None
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# VIRUSTOTAL SCANNER
+# TASK SELECTION & ORCHESTRATION
 # ══════════════════════════════════════════════════════════════════════════════
 
-class VirusTotalScanner:
-    """
-    Downloads a direct PDF URL to a temporary file, submits it to VirusTotal,
-    and returns a scan result dict.  Reuses the same API patterns as
-    virus-total-scan.py — all policy values (polling, rate limits, large-file
-    threshold) come from workflow-config.json via Config.
-
-    Only called for FIND_PDF candidates.  FIND_LANDING URLs are never scanned
-    because they resolve to a web page, not a PDF binary.
-
-    Result dict shape (mirrors virus-total-scan.py for consistency):
-      {
-        "status":           "success" | "failed" | "skipped",
-        "verdict":          "Clean" | "Suspicious" | "Malicious",  # success only
-        "malicious_count":  int,
-        "suspicious_count": int,
-        "total_engines":    int,
-        "report_url":       str,
-        "sha256":           str,
-        "reason":           str,   # non-empty on failure/skip
-      }
-    """
-
-    _API_BASE = "https://www.virustotal.com/api/v3"
-
-    def __init__(self, api_key: str, config: "Config"):
-        self.api_key = api_key
-        # Pull VT policy from workflow-config.json (same source as virus-total-scan.py)
-        vt = config._load("workflow-config.json").get("workflow", {}).get("virustotal", {})
-        self.large_file_threshold_mb:   int = vt.get("large_file_threshold_mb",   32)
-        self.poll_attempts:             int = vt.get("poll_attempts",              5)
-        self.poll_backoff_base_seconds: int = vt.get("poll_backoff_base_seconds",  10)
-        self.rate_limit_sleep_seconds:  int = vt.get("rate_limit_sleep_seconds",   15)
-
-    # ── Public entry point ────────────────────────────────────────────────
-
-    def scan_url(self, pdf_url: str) -> Dict[str, Any]:
-        """
-        Download the PDF at pdf_url, scan it with VirusTotal, and return a
-        result dict.  Returns a "failed" result on any download or API error
-        so the caller can always proceed — a scan failure is non-blocking for
-        issue creation (the result is surfaced to the reviewer in the issue body).
-        """
-        import tempfile
-
-        print(f"  [VT] Downloading PDF for scan: {pdf_url[:80]}")
-        tmp_path = None
-        try:
-            with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp:
-                tmp_path = tmp.name
-
-            # Download with a browser-like UA; follow redirects
-            req = urllib.request.Request(
-                pdf_url,
-                headers={"User-Agent": "Mozilla/5.0 (compatible; security-report-scanner/1.0)"},
+def select_due_tasks(
+    config: ConfigLoader,
+    inventory: RepoInventory,
+    state: DiscoveryState,
+    today: date,
+) -> List[Dict[str, Any]]:
+    """Selects active recurring series missing recent editions and past cooldown."""
+    tasks: List[Dict[str, Any]] = []
+    for stem, source in config.sources.items():
+        if str(source.get("status", "active")).lower() != "active":
+            continue
+        for gap in range(0, config.max_gap_years + 1):
+            target_year = today.year - gap
+            if inventory.has_series_year(stem, target_year):
+                continue
+            if state.is_series_year_closed(stem, target_year):
+                continue
+            tier = TIER_CURRENT if gap == 0 else TIER_STALE
+            if not state.is_source_due(stem, tier, today):
+                continue
+            existing_yrs = inventory.existing_years(stem) or list(source.get("existing_years", []))
+            if not existing_yrs:
+                continue
+            tasks.append(
+                {
+                    "stem": stem,
+                    "source": source,
+                    "target_year": target_year,
+                    "tier": tier,
+                    "existing_years": existing_yrs,
+                    "last_checked": state.data["last_checked"].get(stem, ""),
+                }
             )
-            with urllib.request.urlopen(req, timeout=120) as resp:
-                data = resp.read()
-
-            # Reject anything that is not a PDF (e.g. login-redirect HTML)
-            if not data[:4].startswith(b"%PDF"):
-                return {
-                    "status": "failed",
-                    "reason": f"Downloaded content is not a valid PDF (magic: {data[:4]!r})",
-                    "verdict": "", "malicious_count": 0, "suspicious_count": 0,
-                    "total_engines": 0, "report_url": "", "sha256": "",
-                }
-
-            with open(tmp_path, "wb") as f:
-                f.write(data)
-
-            print(f"  [VT] Download OK — {len(data):,} bytes")
-            return self._scan_file(tmp_path)
-
-        except Exception as exc:
-            return {
-                "status": "failed",
-                "reason": f"Download error: {str(exc)[:120]}",
-                "verdict": "", "malicious_count": 0, "suspicious_count": 0,
-                "total_engines": 0, "report_url": "", "sha256": "",
-            }
-        finally:
-            if tmp_path:
-                try:
-                    os.unlink(tmp_path)
-                except OSError:
-                    pass
-
-    # ── Internal helpers (mirror virus-total-scan.py logic exactly) ───────
-
-    def _headers(self) -> Dict[str, str]:
-        return {
-            "x-apikey":   self.api_key,
-            "User-Agent": "VirusTotal GitHub Action",
-            "Accept":     "application/json",
-        }
-
-    @staticmethod
-    def _sha256(file_path: str) -> str:
-        h = hashlib.sha256()
-        with open(file_path, "rb") as f:
-            for chunk in iter(lambda: f.read(4096), b""):
-                h.update(chunk)
-        return h.hexdigest()
-
-    def _scan_file(self, file_path: str) -> Dict[str, Any]:
-        """Core scan logic — opportunistic lookup, falling back to passive hash."""
-        headers    = self._headers()
-        file_hash  = self._sha256(file_path)
-        base_url   = self._API_BASE
-        report_url = f"https://www.virustotal.com/gui/file/{file_hash}"
-
-        try:
-            if not self.api_key:
-                raise ValueError("No API key provided")
-                
-            lookup = requests.get(
-                f"{base_url}/files/{file_hash}", headers=headers, timeout=30
-            )
-
-            if lookup.status_code == 200:
-                scan_data = lookup.json()
-                attrs            = scan_data.get("data", {}).get("attributes", {})
-                stats            = attrs.get("last_analysis_stats", {})
-                malicious_count  = stats.get("malicious", 0)
-                suspicious_count = stats.get("suspicious", 0)
-                total_engines    = sum(stats.values())
-                verdict = ("Malicious"  if malicious_count  > 0 else
-                           "Suspicious" if suspicious_count > 0 else "Clean")
-
-                print(f"  [VT] Result: {verdict} — "
-                      f"{malicious_count + suspicious_count}/{total_engines} engines")
-
-                return {
-                    "status":           "success",
-                    "verdict":          verdict,
-                    "malicious_count":  malicious_count,
-                    "suspicious_count": suspicious_count,
-                    "total_engines":    total_engines,
-                    "report_url":       report_url,
-                    "sha256":           file_hash,
-                    "reason":           "",
-                }
-            else:
-                return {
-                    "status": "failed",
-                    "reason": f"API fallback (HTTP {lookup.status_code})",
-                    "verdict": "", "malicious_count": 0, "suspicious_count": 0,
-                    "total_engines": 0, "report_url": report_url, "sha256": file_hash,
-                }
-
-        except Exception as exc:
-            return {
-                "status": "failed",
-                "reason": f"API request failed: {str(exc)[:120]}",
-                "verdict": "", "malicious_count": 0, "suspicious_count": 0,
-                "total_engines": 0, "report_url": report_url, "sha256": file_hash,
-            }
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# MAIN
-# ══════════════════════════════════════════════════════════════════════════════
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# URL FINGERPRINT STORE
-# ══════════════════════════════════════════════════════════════════════════════
-
-class URLFingerprintStore:
-    """
-    Persists a hash of every URL the discovery pipeline has evaluated.
-    Prevents re-creating issues or re-downloading PDFs for the same URL
-    across multiple runs, regardless of whether an issue is still open.
-
-    Also tracks which search queries ran recently so the same query is
-    not issued again within the cooldown window, encouraging diversity.
-    """
-
-    COOLDOWN_DAYS = 90  # URL suppression window
-
-    def __init__(self, artifacts_dir: Path):
-        self.path = artifacts_dir / "discovery-feedback.json"
-        self._data: Dict[str, Any] = {}
-        self._load()
-
-    def _load(self):
-        if not self.path.exists():
-            return
-        try:
-            with open(self.path, encoding="utf-8") as f:
-                self._data = json.load(f)
-        except Exception:
-            self._data = {}
-
-    def _save(self):
-        try:
-            with open(self.path, "w", encoding="utf-8") as f:
-                json.dump(self._data, f, indent=2)
-                f.write("\n")
-        except Exception as e:
-            print(f"  WARNING: Could not save fingerprint store: {e}")
-
-    @staticmethod
-    def _hash(url: str) -> str:
-        return hashlib.sha256(url.strip().lower().encode()).hexdigest()[:16]
-
-    def is_seen(self, url: str) -> bool:
-        seen = self._data.get("url_fingerprints", {}).get("seen", {})
-        entry = seen.get(self._hash(url))
-        if not entry:
-            return False
-        # Respect cooldown: re-check after COOLDOWN_DAYS (handles URL reuse across years)
-        try:
-            first_seen = datetime.fromisoformat(entry.get("first_seen", ""))
-            age_days = (datetime.utcnow() - first_seen).days
-            if age_days > self.COOLDOWN_DAYS:
-                return False
-        except Exception:
-            pass
-        return True
-
-    def is_blocked(self, url: str) -> bool:
-        blocked = self._data.get("url_fingerprints", {}).get("blocked", [])
-        h = self._hash(url)
-        return h in blocked
-
-    def mark_seen(self, url: str, outcome: str = "", issue_num: int = 0):
-        fps = self._data.setdefault("url_fingerprints", {"seen": {}, "blocked": []})
-        h = self._hash(url)
-        fps["seen"][h] = {
-            "url":        url[:120],
-            "first_seen": datetime.utcnow().isoformat() + "Z",
-            "outcome":    outcome,
-            "issue":      issue_num,
-        }
-        self._data["last_updated"] = datetime.utcnow().isoformat() + "Z"
-        self._save()
-
-    def block_url(self, url: str):
-        fps = self._data.setdefault("url_fingerprints", {"seen": {}, "blocked": []})
-        h = self._hash(url)
-        if h not in fps["blocked"]:
-            fps["blocked"].append(h)
-        self._save()
-
-    def is_query_recent(self, query: str) -> bool:
-        """Return True if this exact query was run in the last 7 days."""
-        seen_queries = self._data.get("query_history", {}).get("seen_queries", [])
-        q_lower = query.lower().strip()
-        cutoff = datetime.utcnow().toordinal() - 7
-        for entry in seen_queries:
-            if isinstance(entry, dict) and entry.get("query", "").lower() == q_lower:
-                try:
-                    ran_on = datetime.fromisoformat(entry.get("ran_at", "")).toordinal()
-                    if ran_on >= cutoff:
-                        return True
-                except Exception:
-                    pass
-        return False
-
-    def record_query(self, query: str):
-        qh = self._data.setdefault("query_history", {"seen_queries": [], "last_pruned": None})
-        qh["seen_queries"].append({
-            "query":  query.strip()[:200],
-            "ran_at": datetime.utcnow().isoformat() + "Z",
-        })
-        # Prune entries older than 90 days to keep the file compact
-        cutoff = datetime.utcnow().toordinal() - 90
-        qh["seen_queries"] = [
-            e for e in qh["seen_queries"]
-            if isinstance(e, dict) and self._entry_ordinal(e) >= cutoff
-        ]
-        qh["last_pruned"] = datetime.utcnow().isoformat() + "Z"
-        self._save()
-
-    @staticmethod
-    def _entry_ordinal(e: dict) -> int:
-        try:
-            return datetime.fromisoformat(e.get("ran_at", "")).toordinal()
-        except Exception:
-            return 0
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# MARKDOWN SIMILARITY INDEX
-# ══════════════════════════════════════════════════════════════════════════════
-
-class MarkdownSimilarityIndex:
-    """
-    Reads the first N characters of every existing Markdown conversion and
-    builds a list of (key, excerpt) pairs.  When a new candidate arrives,
-    extract text from the first page of the PDF (or use the title+snippet)
-    and check for high cosine-like similarity using difflib.
-
-    A high similarity score (≥ threshold) means the report is very likely
-    already in the repo — even if the filename is different.
-    """
-
-    MAX_CHARS = 2000   # chars to read from each existing markdown
-    EXCERPT   = 600    # chars to extract from candidate for comparison
-    THRESHOLD = 0.75   # SequenceMatcher ratio above which we consider it a duplicate
-
-    def __init__(self, md_root: Path, artifacts_dir: Path):
-        self.entries: List[Dict[str, str]] = []
-        self._build(md_root)
-        # Also load threshold from feedback file if present
-        fb_path = artifacts_dir / "discovery-feedback.json"
-        if fb_path.exists():
-            try:
-                fb = json.loads(fb_path.read_text())
-                t = fb.get("learned", {}).get("validation_threshold")
-                if isinstance(t, float) and 0.3 <= t <= 1.0:
-                    self.THRESHOLD = t
-            except Exception:
-                pass
-
-    def _build(self, md_root: Path):
-        if not md_root.exists():
-            return
-        for md in md_root.rglob("*.md"):
-            try:
-                text = md.read_text(encoding="utf-8", errors="replace")[:self.MAX_CHARS]
-                # Strip markdown headers and table lines; keep prose
-                lines = [l for l in text.splitlines()
-                         if l.strip() and not l.startswith("#") and not l.startswith("|")]
-                excerpt = " ".join(lines)[:self.MAX_CHARS]
-                if len(excerpt) > 100:
-                    self.entries.append({"key": md.stem, "text": excerpt.lower()})
-            except Exception:
-                pass
-        print(f"Markdown similarity index: {len(self.entries)} document(s) indexed")
-
-    def is_duplicate(self, candidate_text: str, org: str, year: int) -> Tuple[bool, str, float]:
-        """
-        Returns (is_dup, best_match_key, score).
-        candidate_text should be a representative excerpt of the discovered report.
-        """
-        if not candidate_text or not self.entries:
-            return False, "", 0.0
-
-        candidate_l = candidate_text.lower()[:self.EXCERPT]
-        best_ratio  = 0.0
-        best_key    = ""
-
-        for entry in self.entries:
-            ratio = difflib.SequenceMatcher(None, candidate_l, entry["text"][:self.EXCERPT]).ratio()
-            if ratio > best_ratio:
-                best_ratio = ratio
-                best_key   = entry["key"]
-
-        return best_ratio >= self.THRESHOLD, best_key, round(best_ratio, 3)
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# GEMINI VALIDATOR
-# ══════════════════════════════════════════════════════════════════════════════
-
-class GeminiValidator:
-    """
-    Uses Gemini to validate two things:
-      1. Is this an annual (or recurring) security report covering a defined topic?
-      2. Does the title/snippet indicate it's already known to the repo
-         (different year, slightly different name) — i.e. is it a duplicate?
-
-    Returns a structured verdict: ACCEPT | REJECT | UNCERTAIN
-    along with a brief reason.
-
-    Gracefully disabled if GEMINI_API_KEY is absent.
-    """
-
-    def __init__(self, artifacts_dir: Path):
-        self.available = False
-        api_key = os.environ.get("GEMINI_API_KEY", "")
-        if not api_key or genai is None:
-            print("⊘ GEMINI_API_KEY not set or google-genai not installed — Gemini validation skipped")
-            return
-
-        # Load model name from ai-models.json
-        model_name = None
-        try:
-            aim = json.loads((artifacts_dir / "ai-models.json").read_text())
-            task_models = aim.get("task_models", {}).get("discovery", {})
-            model_name = task_models.get("primary") or aim.get("models", {}).get("primary")
-        except Exception:
-            pass
-        if not model_name:
-            print("⊘ Primary model not found in ai-models.json — Gemini validation skipped")
-            return
-
-        self.model_name = model_name
-        self.api_key    = api_key
-        
-        wf_config_path = artifacts_dir / "workflow-config.json"
-        prompt_path_str = None
-        if wf_config_path.exists():
-            import json
-            try:
-                wf_data = json.loads(wf_config_path.read_text(encoding="utf-8"))
-                prompt_path_str = wf_data.get("workflow", {}).get("discovery", {}).get("validation_prompt_path")
-            except Exception:
-                pass
-                
-        if not prompt_path_str:
-            print(f"⊘ Prompt path missing from workflow-config.json — Gemini validation skipped")
-            self.PROMPT = None
-            return
-
-        prompt_path = Path(prompt_path_str)
-        if not prompt_path.exists():
-            print(f"⊘ Prompt file not found: {prompt_path} — Gemini validation skipped")
-            return
-            
-        self.PROMPT     = prompt_path.read_text(encoding="utf-8").strip()
-        self.available  = True
-        print(f"✓ Gemini validator active (model: {model_name})")
-
-    def validate(self, org: str, year: int, title: str, snippet: str,
-                 url: str, existing_years: List[int]) -> Dict[str, Any]:
-        if not self.available:
-            return {"verdict": "UNCERTAIN", "reason": "Gemini not available",
-                    "is_annual": True, "is_security_topic": True, "is_duplicate": False}
-
-        text = f"{title} — {snippet[:400]}"
-        years_str = ", ".join(str(y) for y in sorted(existing_years)) or "none"
-        prompt = self.PROMPT.format(
-            org=org, year=year, text=text, url=url[:120], existing_years=years_str
-        )
-
-        try:
-            if _GENAI_NEW:
-                client   = genai.Client(api_key=self.api_key)
-                response = client.models.generate_content(
-                    model=self.model_name,
-                    contents=prompt,
-                    config=genai_types.GenerateContentConfig(
-                        temperature=0.1, max_output_tokens=256
-                    ),
-                )
-                raw = response.text.strip()
-            else:
-                genai.configure(api_key=self.api_key)
-                model    = genai.GenerativeModel(self.model_name)
-                response = model.generate_content(prompt)
-                raw      = response.text.strip()
-
-            # Strip markdown fences
-            raw = re.sub(r"^```(?:json)?\s*", "", raw, flags=re.MULTILINE)
-            raw = re.sub(r"\s*```$", "", raw, flags=re.MULTILINE)
-            result = json.loads(raw)
-            verdict = result.get("verdict", "UNCERTAIN")
-            reason  = result.get("reason", "")
-            print(f"  [Gemini] {verdict}: {reason}")
-            return result
-
-        except json.JSONDecodeError:
-            print(f"  [Gemini] Could not parse response — treating as UNCERTAIN")
-            return {"verdict": "UNCERTAIN", "reason": "Parse error",
-                    "is_annual": True, "is_security_topic": True, "is_duplicate": False}
-        except Exception as e:
-            err_str = str(e)
-            if "429" in err_str or "quota" in err_str.lower() or "exhausted" in err_str.lower():
-                print(f"\n  [Gemini] ⚠ API Quota Exhausted! {err_str[:80]}")
-                print("  Gracefully stopping discovery run to preserve remaining rate limits and prevent useless hits.")
-                sys.exit(0)
-            print(f"  [Gemini] Validation error: {err_str[:80]} — treating as UNCERTAIN")
-            return {"verdict": "UNCERTAIN", "reason": err_str[:80],
-                    "is_annual": True, "is_security_topic": True, "is_duplicate": False}
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# DIVERSE QUERY BUILDER
-# ══════════════════════════════════════════════════════════════════════════════
-
-class DiverseQueryBuilder:
-    """
-    Generates multiple distinct search query variants for a task.
-    Each variant uses a different angle (exact title, description-based,
-    filetype, site-scoped) so successive daily runs explore different
-    search result spaces rather than repeating the same query.
-    """
-
-    TEMPLATES = [
-        # Standard — title + year + filetype
-        "{org} {title} {year} annual report filetype:pdf",
-        # Without filetype — catches landing pages
-        "{org} {title} {year} cybersecurity report download",
-        # Description angle — avoids title fixation
-        "{org} annual security report {year} threat landscape",
-        # Alternative wording
-        "{org} {year} security research report pdf",
-        # State-of angle
-        "state of security {org} {year} report filetype:pdf",
-    ]
-
-    def variants(self, task: Dict[str, Any], fp_store: URLFingerprintStore,
-                 max_variants: int = 3) -> List[Tuple[str, str]]:
-        """
-        Return up to max_variants (template_label, query) pairs that have
-        not been issued recently.
-        """
-        org   = task["org"].replace("-", " ")
-        title = task["title"]
-        year  = str(task["target_year"])
-
-        result = []
-        for tmpl in self.TEMPLATES:
-            q = tmpl.format(org=org, title=title, year=year)
-            if not fp_store.is_query_recent(q):
-                result.append((tmpl[:30], q))
-            if len(result) >= max_variants:
-                break
-
-        # Always return at least one variant even if all were recent
-        if not result:
-            q = self.TEMPLATES[0].format(org=org, title=title, year=year)
-            result.append((self.TEMPLATES[0][:30], q))
-        return result
-
-
-def main() -> int:
-    ap = argparse.ArgumentParser(description="Security Report Discovery")
-    ap.add_argument("--artifacts-dir",   default=".github/artifacts")
-    ap.add_argument("--max-discoveries", type=int, default=None)
-    ap.add_argument("--date", default=None,
-                    help="Override today's date for testing (YYYY-MM-DD)")
-    args = ap.parse_args()
-
-    today = date.fromisoformat(args.date) if args.date else date.today()
-
-    print(f"\n{'='*70}")
-    print(f"Security Report Discovery  —  {today.isoformat()}")
-    print(f"{'='*70}\n")
-
-    try:
-        config = Config(args.artifacts_dir)
-    except Exception as e:
-        print(f"ERROR loading config: {e}")
-        return 1
-
-    max_issues = args.max_discoveries if args.max_discoveries is not None else config.max_issues
-
-    print(f"✓ Config loaded")
-    print(f"  Max issues/run    : {max_issues}")
-    print(f"  Max tasks/run     : {config.max_tasks}")
-    print(f"  Score threshold   : {config.score_threshold}")
-    print(f"  Rotation (current): {config.rotation_current} days")
-    print(f"  Rotation (stale)  : {config.rotation_stale} days")
-    print(f"  Rotation (old)    : {config.rotation_old} days")
-    print()
-
-    gh_token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN", "")
-    repo     = os.environ.get("GITHUB_REPOSITORY", "")
-    if not gh_token or not repo:
-        print("ERROR: GH_TOKEN / GITHUB_REPOSITORY required")
-        return 1
-
-    # VirusTotal scanner — optional; only active when the API key is present.
-    # Direct PDF finds are scanned before issue creation; landing-page finds
-    # are never scanned because they resolve to a web page, not a PDF binary.
-    vt_api_key = os.environ.get("VIRUS_TOTAL_API_KEY", "")
-    vt_scanner: Optional[VirusTotalScanner] = None
-    if vt_api_key:
-        vt_scanner = VirusTotalScanner(vt_api_key, config)
-        print(f"✓ VirusTotal scanner active (direct PDF finds will be scanned)")
-    else:
-        print(f"⊘ VIRUS_TOTAL_API_KEY not set — PDF pre-scanning skipped")
-    print()
-
-    print(f"{'='*70}")
-    print("Building lineage index...")
-    print(f"{'='*70}\n")
-    lineage    = ReportLineageIndex(config.pdf_root)
-    org_domains = OrgDomainIndex()
-    scheduler  = SlotScheduler(today)
-    scanner    = ReportScanner(config, lineage, scheduler)
-
-    fp_store   = URLFingerprintStore(Path(args.artifacts_dir))
-    md_index   = MarkdownSimilarityIndex(
-        Path("Markdown Conversions"), Path(args.artifacts_dir)
-    )
-    gemini_val = GeminiValidator(Path(args.artifacts_dir))
-    qbuilder   = DiverseQueryBuilder()
-
-    print()
-    tasks = scanner.get_todays_tasks()
-
-    if not tasks:
-        print("\n⊘ No searches scheduled for today.")
-        return 0
-
-    tasks_to_run = tasks[: config.max_tasks]
-    if len(tasks) > config.max_tasks:
-        print(f"\n⚠ {len(tasks)} tasks due — capping at {config.max_tasks}")
-
-    print(f"\n{'='*70}")
-    print(f"Running {len(tasks_to_run)} task(s)  [2 API calls each, issue limit: {max_issues}]")
-    print(f"{'='*70}\n")
-
-    try:
-        searcher = GoogleSearcher(config)
-    except RuntimeError as e:
-        print(f"ERROR: {e}")
-        return 1
-
-    classifier = ResultClassifier(config)
-    validator  = HeuristicValidator(config, classifier, org_domains)
-    creator    = IssueCreator(gh_token, repo, config.score_threshold)
-
-    stats = {
-        "tasks_run":        0,
-        "skip_score":       0,
-        "no_results":       0,
-        "url_seen":         0,
-        "gemini_rejected":  0,
-        "similarity_dup":   0,
-        "issues_created":   0,
-        "issues_skipped":   0,
-        "pdf_finds":        0,
-        "landing_finds":    0,
-        "unknown_finds":    0,
-        "vt_clean":         0,
-        "vt_suspicious":    0,
-        "vt_malicious":     0,
-        "vt_failed":        0,
-        "vt_skipped":       0,
-    }
-    tier_counts = {TIER_CURRENT: 0, TIER_STALE: 0, TIER_OLD: 0}
-
-    for i, task in enumerate(tasks_to_run, 1):
-        if stats["issues_created"] >= max_issues:
-            print(f"\n⊘ Issue limit ({max_issues}) reached — stopping")
+            # Check at most one missing year per series per run (newest first)
             break
 
-        org  = task["org"]
-        year = task["target_year"]
-        tier = task["tier"]
-        stem = task["stem"]
+    # Prioritize CURRENT year, then least-recently-checked series (never-checked first)
+    tier_rank = {TIER_CURRENT: 0, TIER_STALE: 1}
+    tasks.sort(key=lambda t: (tier_rank[t["tier"]], t["last_checked"], t["stem"].lower()))
+    return tasks
 
-        print(f"\n[{i}/{len(tasks_to_run)}] {org} → {year}  [{tier}]")
 
-        known_domain = org_domains.get_domain(stem)
-        if known_domain:
-            print(f"  Org domain: {known_domain}")
-
-        stats["tasks_run"] += 1
-        tier_counts[tier]  += 1
-
-        best, pass_used = searcher.search_task(task, classifier, validator)
-
-        if best is None or best["score"] < config.score_threshold:
-            if best is None:
-                stats["no_results"] += 1
-            else:
-                print(f"  ⊘ Best score {best['score']} < threshold {config.score_threshold} — suppressed")
-                print(f"    [{best['find_type']}] {best['url'][:70]}")
-                stats["skip_score"] += 1
-            time.sleep(config.gs_rate_sleep)
-            continue
-
-        candidate_url = best["url"]
-
-        # ── URL fingerprint check ─────────────────────────────────────────
-        if fp_store.is_seen(candidate_url) or fp_store.is_blocked(candidate_url):
-            print(f"  ⊘ URL already seen/blocked in fingerprint store — skipping")
-            stats["url_seen"] += 1
-            time.sleep(config.gs_rate_sleep)
-            continue
-
-        # ── Gemini pre-validation ─────────────────────────────────────────
-        # Get existing years for this org from the lineage index
-        existing_years = list(lineage.index.get(
-            lineage._fp(stem), set()
-        ))
-        gemini_result = gemini_val.validate(
-            org, year, task["title"], best.get("snippet", ""),
-            candidate_url, existing_years
-        )
-        gem_verdict = gemini_result.get("verdict", "UNCERTAIN")
-        if gem_verdict == "REJECT":
-            print(f"  ⊘ Gemini rejected: {gemini_result.get('reason', '')}")
-            fp_store.mark_seen(candidate_url, outcome="gemini_rejected")
-            stats["gemini_rejected"] += 1
-            time.sleep(config.gs_rate_sleep)
-            continue
-
-        # ── VirusTotal pre-scan for direct PDF finds ──────────────────────
-        vt_result: Optional[Dict[str, Any]] = None
-        ft = best["find_type"]
-
-        if ft == FIND_PDF:
-            if vt_scanner:
-                print(f"  [VT] Scanning direct PDF...")
-                time.sleep(vt_scanner.rate_limit_sleep_seconds)
-                vt_result = vt_scanner.scan_url(candidate_url)
-                vt_status = vt_result.get("status", "")
-                if vt_status == "success":
-                    verdict = vt_result["verdict"]
-                    if verdict == "Clean":
-                        stats["vt_clean"] += 1
-                    elif verdict == "Suspicious":
-                        stats["vt_suspicious"] += 1
-                        print(f"  ⚠ VT: Suspicious — issue will be labeled")
-                    elif verdict == "Malicious":
-                        stats["vt_malicious"] += 1
-                        print(f"  ❌ VT: Malicious — will not create issue")
-                        fp_store.mark_seen(candidate_url, outcome="vt_malicious")
-                        fp_store.block_url(candidate_url)
-                        time.sleep(config.gs_rate_sleep)
-                        continue
-                else:
-                    stats["vt_failed"] += 1
-                    print(f"  ⚠ VT scan failed: {vt_result.get('reason', '')[:100]}")
-            else:
-                stats["vt_skipped"] += 1
-
-            # ── Markdown similarity check (PDF only — we have content) ────
-            # For PDFs that passed VT, use the title+snippet as a proxy for
-            # content similarity; a real text extraction would require markitdown
-            # which is not installed here.
-            candidate_text = f"{task['title']} {best.get('snippet', '')}"
-            is_dup, dup_key, sim_score = md_index.is_duplicate(candidate_text, org, year)
-            if is_dup:
-                print(f"  ⊘ Similarity check: {sim_score:.0%} match with '{dup_key}' — likely duplicate")
-                fp_store.mark_seen(candidate_url, outcome="similarity_duplicate")
-                stats["similarity_dup"] += 1
-                time.sleep(config.gs_rate_sleep)
-                continue
-            elif sim_score > 0.4:
-                print(f"  ℹ Partial similarity ({sim_score:.0%}) with '{dup_key}' — noted in issue")
-
-        # ── Assemble candidate and create issue ───────────────────────────
-        candidate = {
-            **best,
-            "org":             org,
-            "title":           task["title"],
-            "target_year":     year,
-            "latest_year":     task["latest_year"],
-            "tier":            tier,
-            "threshold":       config.score_threshold,
-            "known_domain":    known_domain or "",
-            "vt_result":       vt_result,
-            "gemini_verdict":  gem_verdict,
-            "gemini_reason":   gemini_result.get("reason", ""),
-        }
-
-        if ft == FIND_PDF:
-            stats["pdf_finds"] += 1
-        elif ft == FIND_LANDING:
-            stats["landing_finds"] += 1
-        else:
-            stats["unknown_finds"] += 1
-
-        created = creator.create(candidate)
-        if created:
-            fp_store.mark_seen(candidate_url, outcome="issue_created")
-            stats["issues_created"] += 1
-        else:
-            stats["issues_skipped"] += 1
-            fp_store.mark_seen(candidate_url, outcome="skipped_duplicate_issue")
-
-        time.sleep(config.gs_rate_sleep)
-
-    print(f"\n{'='*70}")
-    print("Discovery Summary")
-    print(f"{'='*70}")
-    print(f"  Tasks run           : {stats['tasks_run']}")
-    print(f"    CURRENT tier      : {tier_counts[TIER_CURRENT]}")
-    print(f"    STALE tier        : {tier_counts[TIER_STALE]}")
-    print(f"    OLD tier          : {tier_counts[TIER_OLD]}")
-    print(f"  No results          : {stats['no_results']}")
-    print(f"  Suppressed (score)  : {stats['skip_score']}")
-    print(f"  URL already seen    : {stats['url_seen']}")
-    print(f"  Gemini rejected     : {stats['gemini_rejected']}")
-    print(f"  Similarity dup      : {stats['similarity_dup']}")
-    print(f"  Issues created      : {stats['issues_created']}")
-    print(f"    Direct PDF finds  : {stats['pdf_finds']}")
-    print(f"    Gated page finds  : {stats['landing_finds']}")
-    print(f"    Unclassified      : {stats['unknown_finds']}")
-    print(f"  Issues skipped(dup) : {stats['issues_skipped']}")
-    if vt_scanner:
-        print(f"  VirusTotal scans    :")
-        print(f"    Clean             : {stats['vt_clean']}")
-        print(f"    Suspicious        : {stats['vt_suspicious']}")
-        print(f"    Malicious         : {stats['vt_malicious']}")
-        print(f"    Failed            : {stats['vt_failed']}")
-    else:
-        print(f"  VT scans skipped    : {stats['vt_skipped']} (no API key)")
-    print(f"{'='*70}")
-
+def emit_telemetry(stats: Dict[str, int], tier_counts: Dict[str, int]) -> None:
     print(f"DISCOVERY_TASKS={stats['tasks_run']}")
     print(f"DISCOVERY_CREATED={stats['issues_created']}")
-    print(f"DISCOVERY_SUPPRESSED={stats['skip_score']}")
+    print(f"DISCOVERY_SUPPRESSED={stats['rejected_gates'] + stats['rejected_ai']}")
     print(f"DISCOVERY_SKIPPED={stats['issues_skipped']}")
     print(f"DISCOVERY_PDF_FINDS={stats['pdf_finds']}")
     print(f"DISCOVERY_LANDING_FINDS={stats['landing_finds']}")
     print(f"DISCOVERY_TIER_CURRENT={tier_counts[TIER_CURRENT]}")
     print(f"DISCOVERY_TIER_STALE={tier_counts[TIER_STALE]}")
-    print(f"DISCOVERY_TIER_OLD={tier_counts[TIER_OLD]}")
+    print("DISCOVERY_TIER_OLD=0")
     print(f"DISCOVERY_VT_CLEAN={stats['vt_clean']}")
     print(f"DISCOVERY_VT_SUSPICIOUS={stats['vt_suspicious']}")
     print(f"DISCOVERY_VT_MALICIOUS={stats['vt_malicious']}")
+    print(f"DISCOVERY_HUB_HITS={stats['hub_hits']}")
+    print(f"DISCOVERY_GROUNDED_SEARCHES={stats['grounded_searches']}")
+    print(f"DISCOVERY_REJECTED_GATES={stats['rejected_gates']}")
+    print(f"DISCOVERY_REJECTED_AI={stats['rejected_ai']}")
+    print(f"DISCOVERY_EXACT_DUPS={stats['exact_dups']}")
 
-    return 0
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Security Report Discovery v2")
+    parser.add_argument("--artifacts-dir", default=".github/artifacts")
+    parser.add_argument("--max-discoveries", type=int, default=None)
+    parser.add_argument("--date", default=None, help="Override date for deterministic testing (YYYY-MM-DD)")
+    parser.add_argument("--dry-run", action="store_true", help="Plan due tasks without calling APIs or writing state")
+    args = parser.parse_args()
+
+    today = date.fromisoformat(args.date) if args.date else date.today()
+    print("=" * 70)
+    print(f"Security Report Discovery v2 — {today.isoformat()}")
+    print("=" * 70)
+
+    config = ConfigLoader(args.artifacts_dir)
+    max_issues = args.max_discoveries if args.max_discoveries is not None else config.max_issues
+
+    inventory = RepoInventory(config.pdf_root)
+    state = DiscoveryState(config.state_path, config.state_data, config)
+    due_tasks = select_due_tasks(config, inventory, state, today)
+    tasks_to_run = due_tasks[: config.max_sources_per_run]
+
+    print(f"Active tracked sources: {sum(1 for s in config.sources.values() if s.get('status', 'active') == 'active')}")
+    print(f"Due tasks today: {len(due_tasks)} (capped at {len(tasks_to_run)})")
+    print(f"Max issues/run: {max_issues} | Min AI confidence: {config.min_confidence:.2f}")
+
+    stats = {
+        "tasks_run": 0,
+        "hub_hits": 0,
+        "grounded_searches": 0,
+        "rejected_gates": 0,
+        "rejected_ai": 0,
+        "exact_dups": 0,
+        "issues_created": 0,
+        "issues_skipped": 0,
+        "pdf_finds": 0,
+        "landing_finds": 0,
+        "vt_clean": 0,
+        "vt_suspicious": 0,
+        "vt_malicious": 0,
+    }
+    tier_counts = {TIER_CURRENT: 0, TIER_STALE: 0}
+
+    if args.dry_run:
+        print("\n[DRY RUN] Due tasks preview:")
+        for t in tasks_to_run:
+            print(f"  - [{t['tier']}] {t['stem']} -> {t['target_year']} (domain={t['source'].get('canonical_domain') or 'none'})")
+        emit_telemetry(stats, tier_counts)
+        return EXIT_SUCCESS
+
+    if not tasks_to_run:
+        print("\n⊘ No recurring series due for discovery today.")
+        emit_telemetry(stats, tier_counts)
+        return EXIT_SUCCESS
+
+    gh_token = (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or "").strip()
+    repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    if not gh_token or not repo:
+        print("ERROR: GH_TOKEN and GITHUB_REPOSITORY are required.", file=sys.stderr)
+        return EXIT_ERROR
+
+    gemini = GeminiGroundedClient(config)
+    fetcher = HttpFetcher(config)
+    creator = IssueCreator(gh_token, repo, config)
+    vt_key = os.environ.get("VIRUS_TOTAL_API_KEY", "").strip()
+    vt_lookup = VirusTotalHashLookup(vt_key, config) if vt_key else None
+
+    exit_code = EXIT_SUCCESS
+    try:
+        for idx, task in enumerate(tasks_to_run, 1):
+            if stats["issues_created"] >= max_issues:
+                print(f"\n⊘ Issue limit ({max_issues}) reached — stopping.")
+                break
+
+            stem = task["stem"]
+            source = task["source"]
+            target_year = task["target_year"]
+            tier = task["tier"]
+            canon = (source.get("canonical_domain") or "").strip()
+            existing_org_files = inventory.org_files_in_year(source.get("org_slug", ""), target_year)
+
+            print(f"\n[{idx}/{len(tasks_to_run)}] {source['org']} — {source['title']} ({target_year}) [{tier}]")
+            stats["tasks_run"] += 1
+            tier_counts[tier] += 1
+            state.mark_checked(stem, today)
+
+            # Tier 1: Direct hub fetch & predictive year-swap probe
+            candidate_urls = fetcher.discover_hub_candidates(source, target_year)
+            used_tier = "hub" if candidate_urls else "grounded"
+            if candidate_urls:
+                print(f"  Tier 1 (Hub): {len(candidate_urls)} candidate(s)")
+            else:
+                print("  Tier 2 (Gemini Google Search grounding)...")
+                stats["grounded_searches"] += 1
+                candidate_urls = gemini.grounded_search(source, target_year, fetcher)
+                print(f"  Tier 2 returned {len(candidate_urls)} grounded candidate(s)")
+
+            def evaluate_urls(urls: List[str], origin: str) -> bool:
+                for cand_url in urls:
+                    if not is_safe_public_http_url(cand_url):
+                        stats["rejected_gates"] += 1
+                        continue
+                    if is_domain_blocked(cand_url, config.blocked_domains, config.multi_part_tlds):
+                        print(f"    ✗ Blocked domain: {cand_url[:80]}")
+                        stats["rejected_gates"] += 1
+                        continue
+                    bad_pat = is_path_rejected(cand_url, config.rejected_path_patterns)
+                    if bad_pat:
+                        print(f"    ✗ Rejected path '{bad_pat}': {cand_url[:80]}")
+                        stats["rejected_gates"] += 1
+                        continue
+                    if is_bare_homepage(cand_url):
+                        print(f"    ✗ Bare homepage: {cand_url[:80]}")
+                        stats["rejected_gates"] += 1
+                        continue
+                    if canon and not domain_matches(cand_url, canon, config.multi_part_tlds):
+                        print(f"    ✗ Domain mismatch (expected {canon}): {cand_url[:80]}")
+                        stats["rejected_gates"] += 1
+                        continue
+                    conflict_yrs = has_conflicting_url_year(cand_url, target_year)
+                    if conflict_yrs:
+                        print(f"    ✗ Conflicting year(s) {conflict_yrs} in URL: {cand_url[:80]}")
+                        stats["rejected_gates"] += 1
+                        continue
+                    suppressed = state.is_url_suppressed(cand_url, today)
+                    if suppressed:
+                        print(f"    ⊘ Suppressed ({suppressed}): {cand_url[:80]}")
+                        stats["issues_skipped"] += 1
+                        continue
+                    if creator.is_duplicate(stem, source["org"], target_year, cand_url):
+                        print(f"    ⊘ Already in GitHub issues: {cand_url[:80]}")
+                        stats["issues_skipped"] += 1
+                        continue
+
+                    evidence, fetch_err = fetcher.fetch_evidence(cand_url)
+                    if not evidence:
+                        print(f"    ✗ Fetch failed ({fetch_err}): {cand_url[:80]}")
+                        stats["rejected_gates"] += 1
+                        continue
+
+                    # Re-check resolved URL against domain & year gates after redirects
+                    resolved_url = evidence["url"]
+                    if canon and not domain_matches(resolved_url, canon, config.multi_part_tlds):
+                        print(f"    ✗ Redirect left canonical domain ({canon}): {resolved_url[:80]}")
+                        stats["rejected_gates"] += 1
+                        continue
+                    if evidence["url_type"] == FIND_PDF:
+                        dup_name = inventory.duplicate_file_for_hash(evidence["sha256"])
+                        if dup_name:
+                            print(f"    ⊘ Exact SHA-256 duplicate of existing PDF '{dup_name}'")
+                            state.record_seen(resolved_url, "exact_pdf_duplicate", stem, target_year)
+                            stats["exact_dups"] += 1
+                            continue
+
+                    ai_result = gemini.validate_candidate(
+                        source, target_year, evidence, task["existing_years"], existing_org_files
+                    )
+                    if not ai_result.get("accepted"):
+                        print(f"    ✗ AI rejected ({ai_result.get('confidence', 0):.0%}): {ai_result.get('reason', '')[:120]}")
+                        state.record_seen(resolved_url, "ai_rejected", stem, target_year)
+                        stats["rejected_ai"] += 1
+                        continue
+
+                    vt_result: Optional[Dict[str, Any]] = None
+                    if evidence["url_type"] == FIND_PDF and vt_lookup:
+                        time.sleep(vt_lookup.rate_sleep)
+                        vt_result = vt_lookup.lookup(evidence["sha256"])
+                        if vt_result.get("status") == "success":
+                            verdict = vt_result["verdict"]
+                            if verdict == "Clean":
+                                stats["vt_clean"] += 1
+                            elif verdict == "Suspicious":
+                                stats["vt_suspicious"] += 1
+                            elif verdict == "Malicious":
+                                stats["vt_malicious"] += 1
+                                state.record_seen(resolved_url, "vt_malicious", stem, target_year)
+                                print("    ❌ VT flagged Malicious — suppressing issue creation.")
+                                continue
+
+                    issue_num = creator.create(
+                        stem, source, target_year, evidence, ai_result, existing_org_files, vt_result
+                    )
+                    if issue_num:
+                        state.record_seen(resolved_url, "issue_created", stem, target_year, issue_num)
+                        stats["issues_created"] += 1
+                        if origin == "hub":
+                            stats["hub_hits"] += 1
+                        if evidence["url_type"] == FIND_PDF:
+                            stats["pdf_finds"] += 1
+                        else:
+                            stats["landing_finds"] += 1
+                        return True
+                    stats["issues_skipped"] += 1
+                return False
+
+            found = evaluate_urls(candidate_urls, used_tier)
+            if not found and used_tier == "hub":
+                print("  Tier 1 yielded no verified candidate — falling back to Tier 2 (grounded search)...")
+                stats["grounded_searches"] += 1
+                grounded_urls = gemini.grounded_search(source, target_year, fetcher)
+                print(f"  Tier 2 returned {len(grounded_urls)} grounded candidate(s)")
+                evaluate_urls(grounded_urls, "grounded")
+
+            time.sleep(config.rate_limit_sleep)
+
+    except QuotaExhaustedError as exc:
+        print(f"\n⚠ {exc} — stopping cleanly and saving progress.", file=sys.stderr)
+        exit_code = EXIT_QUOTA_EXHAUSTED
+    finally:
+        state.save()
+        emit_telemetry(stats, tier_counts)
+
+    return exit_code
 
 
 if __name__ == "__main__":

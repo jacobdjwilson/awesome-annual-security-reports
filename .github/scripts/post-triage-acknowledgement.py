@@ -7,9 +7,10 @@ Operational Purpose:
 Required Environment Variables:
     GH_TOKEN: GitHub authentication token.
     ISSUE_NUMBER: Target issue number.
-    OUTCOME: Triage outcome (true_positive, duplicate, false_positive, mismatch).
+    OUTCOME: Triage outcome (true_positive, wrong_report, duplicate, stop_tracking).
     AUTHOR: Maintainer username who performed the triage.
     CLOSE (optional): 'true' to close the issue, 'false' otherwise.
+    DISPATCH_INGEST (optional): 'true' to trigger ingest-suggestion.yml on Accept.
 
 Outputs:
     Standard output logs of comment posting and closure operations.
@@ -58,9 +59,9 @@ class TriageAckConfigLoader:
 
 ICONS = {
     "true_positive": "✅",
-    "false_positive": "🚫",
+    "wrong_report": "🚫",
     "duplicate": "🔁",
-    "mismatch": "⚠️",
+    "stop_tracking": "⏸️",
 }
 
 
@@ -73,19 +74,24 @@ def main() -> int:
     outcome = os.environ.get("OUTCOME")
     author = os.environ.get("AUTHOR", "maintainer")
     should_close = os.environ.get("CLOSE", "false").lower() == "true"
+    dispatch_ingest = os.environ.get("DISPATCH_INGEST", "true").lower() == "true"
 
     if not issue_number or not outcome:
         print("Error: Missing required environment variables 'ISSUE_NUMBER' or 'OUTCOME'.", file=sys.stderr)
         return 1
 
-    # Validate config artifact presence
-    _ = TriageAckConfigLoader()
+    triage_cfg = TriageAckConfigLoader().config
+    ingest_workflow = str(triage_cfg.get("ingest_workflow_file", "ingest-suggestion.yml"))
 
     icon = ICONS.get(outcome, "ℹ️")
-    comment_body = (
-        f"{icon} **Triaged as `{outcome}`** by @{author} via checkbox.\n\n"
-        "_This outcome will be incorporated into the next discovery feedback learner run to improve future searches._"
-    )
+    if outcome == "true_positive":
+        note = "_Dispatching the ingestion workflow now to download the PDF and stage a PR._"
+    elif outcome == "stop_tracking":
+        note = "_This series has been paused in `discovery-sources.json` and will no longer trigger discovery issues._"
+    else:
+        note = "_Recorded in `discovery-state.json` so this URL/edition will not resurface._"
+
+    comment_body = f"{icon} **Triaged as `{outcome}`** by @{author} via checkbox.\n\n{note}"
 
     print(f"Posting triage comment to #{issue_number}...")
     res = run_gh(["issue", "comment", str(issue_number), "--body", comment_body])
@@ -93,6 +99,14 @@ def main() -> int:
         print(f"Warning: Failed to post triage comment: {res.stderr.strip()}", file=sys.stderr)
     else:
         print(f"✓ Comment posted to #{issue_number}.")
+
+    if outcome == "true_positive" and dispatch_ingest:
+        print(f"Dispatching '{ingest_workflow}' for issue #{issue_number}...")
+        d_res = run_gh(["workflow", "run", ingest_workflow, "-f", f"issue_number={issue_number}"])
+        if d_res.returncode != 0:
+            print(f"Warning: Failed to dispatch {ingest_workflow}: {d_res.stderr.strip()}", file=sys.stderr)
+        else:
+            print(f"✓ Dispatched {ingest_workflow} for #{issue_number}.")
 
     if should_close:
         print(f"Closing issue #{issue_number} (outcome: {outcome})...")
