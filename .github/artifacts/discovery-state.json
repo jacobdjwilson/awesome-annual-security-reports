@@ -1,0 +1,358 @@
+{
+  "_comment": "Deterministic discovery runtime state persisted by report-discovery.yml and issue-triage.yml. Tracks seen URLs, human-rejected URLs, closed series/years, and per-series check dates to prevent repeat suggestions without an ML feedback loop.",
+  "schema_version": "1.0",
+  "last_updated": "2026-12-18T23:37:07.568264Z",
+  "seen_urls": {
+    "cee9891e66981b0c": {
+      "url": "https://ijsra.net/sites/default/files/fulltext_pdf/IJSRA-2026-1164.pdf",
+      "outcome": "false_positive",
+      "org": "PaloAlto",
+      "issue_number": 1721,
+      "recorded_at": "2026-08-27T13:26:13.913499Z"
+    },
+    "b1cc056b9962901e": {
+      "url": "https://censys.com/resources/hub/",
+      "outcome": "mismatch",
+      "org": "Censys",
+      "issue_number": 1719,
+      "recorded_at": "2026-08-27T14:18:51.657124Z"
+    },
+    "4b1857aa3b6dd5d9": {
+      "url": "https://www.interpol.int/Media/Documents/Publications/Cybercrime/African-Cyberthreat-Assessment-Report-2026",
+      "outcome": "duplicate",
+      "org": "Sophos",
+      "issue_number": 1714,
+      "recorded_at": "2026-08-27T14:24:14.870111Z"
+    },
+    "f1962a9868d941d4": {
+      "url": "https://www.helpnetsecurity.com/2026/05/22/visa-consumer-payment-fraud-report/",
+      "outcome": "true_positive",
+      "org": "Visa",
+      "issue_number": 1745,
+      "recorded_at": "2026-09-01T16:25:44.683922Z"
+    },
+    "c625da295c467e78": {
+      "url": "https://www.biocatch.com/resources",
+      "outcome": "mismatch",
+      "org": "BioCatch",
+      "issue_number": 1728,
+      "recorded_at": "2026-09-01T16:34:15.323755Z"
+    },
+    "9d837553f9dcb9f5": {
+      "url": "https://falconfeeds.io/reports/eu-cyber-threat-intel-report-july-2026/",
+      "outcome": "true_positive",
+      "org": "Accenture",
+      "issue_number": 1726,
+      "recorded_at": "2026-09-01T16:42:12.926618Z"
+    },
+    "40bc35f2cbeef7ff": {
+      "url": "https://www.cybersecurity-insiders.com/research-library/",
+      "outcome": "false_positive",
+      "org": "Code42",
+      "issue_number": 1779,
+      "recorded_at": "2026-09-08T15:52:45.175469Z"
+    },
+    "265c77653eea64a4": {
+      "url": "https://cogility.com/wp-content/uploads/2026/03/Insider_Risk_Decay_IEEE_pre_publication_Greitzer.pdf",
+      "outcome": "duplicate",
+      "org": "Gurucul",
+      "issue_number": 1762,
+      "recorded_at": "2026-09-04T06:53:22.124535Z"
+    },
+    "179319ca84e6bc04": {
+      "url": "https://www.enisa.europa.eu/sites/default/files/publications/Health%20Threat%20Landscape.pdf",
+      "outcome": "false_positive",
+      "org": "Trustwave",
+      "issue_number": 1782,
+      "recorded_at": "2026-09-10T01:38:15.581257Z"
+    },
+    "85843b267bd82e3a": {
+      "url": "https://cyberdefenseawards.com/global-infosec-awards-for-2026-winners-by-category/",
+      "outcome": "false_positive",
+      "org": "ENEA",
+      "issue_number": 1785,
+      "recorded_at": "2026-09-11T03:50:35.817486Z"
+    },
+    "aaa63b2274b78a98": {
+      "url": "https://cf-assets.www.cloudflare.com/slt3lc6tev37/3cSPNEMGs9ayabiOocz06I/19bf4edac8cc1bd8a002b3129280cc40/2026_Cloudflare_Security_Signals_Report.pdf",
+      "outcome": "duplicate",
+      "org": "SANS",
+      "issue_number": 1810,
+      "recorded_at": "2026-09-28T13:17:38.693205Z"
+    },
+    "e5c802a81af2dc71": {
+      "url": "https://www.enisa.europa.eu/sites/default/files/publications/ENISA%20Threat%20Landscape%202023.pdf",
+      "outcome": "duplicate",
+      "org": "Proofpoint",
+      "issue_number": 1839,
+      "recorded_at": "2026-10-07T01:56:49.566608Z"
+    },
+    "f74987873f5aa2bd": {
+      "url": "https://www.vestnik-sviazy.ru/upload/iblock/d16/d16e622f151d562cb6761a1100b14a84.pdf",
+      "outcome": "duplicate",
+      "org": "Hypr",
+      "issue_number": 1822,
+      "recorded_at": "2026-10-01T14:17:22.153904Z"
+    },
+    "283e73a4f7278048": {
+      "url": "https://labs.cloudsecurityalliance.org/wp-content/uploads/2026/03/CSA_whitepaper_AI-security-governance-ownership-crisis-shadow-AI-systemic-risk-v1-csa-styled.pdf",
+      "outcome": "true_positive",
+      "org": "Cisco",
+      "issue_number": 1819,
+      "recorded_at": "2026-10-01T18:22:46.394199Z"
+    },
+    "5055808c44fd6b5b": {
+      "url": "https://labs.cloudsecurityalliance.org/wp-content/uploads/2026/05/ai-exploit-before-patch-structural-defense-gap-v1-csa-styled.pdf",
+      "outcome": "mismatch",
+      "org": "Rapid7",
+      "issue_number": 1824,
+      "recorded_at": "2026-10-05T00:21:51.962473Z"
+    },
+    "f3f46314b7cac524": {
+      "url": "https://www.cyfirma.com/research/tracking-ransomware-aug-2026/",
+      "outcome": "false_positive",
+      "org": "Cyberreason",
+      "issue_number": 1816,
+      "recorded_at": "2026-10-05T00:34:33.813316Z"
+    },
+    "916db459c51499cb": {
+      "url": "https://onlinelibrary.wiley.com/doi/10.1155/acis/6730072",
+      "outcome": "false_positive",
+      "org": "Orca",
+      "issue_number": 1865,
+      "recorded_at": "2026-10-26T13:23:23.321301Z"
+    },
+    "8bffd72177a556e1": {
+      "url": "https://www.nctech.org/events/event/2026/cybersecurity-q1.html",
+      "outcome": "false_positive",
+      "org": "NCTech",
+      "issue_number": 1881,
+      "recorded_at": "2026-11-06T13:29:18.056034Z"
+    },
+    "faebca52f325d866": {
+      "url": "https://www.globenewswire.com/news-release/2026/10/08/3377313/0/en/descope-named-multifactor-solution-of-the-year-in-2026-cybersecurity-breakthrough-awards-program.html",
+      "outcome": "false_positive",
+      "org": "Descope",
+      "issue_number": 1880,
+      "recorded_at": "2026-11-06T13:53:52.780620Z"
+    },
+    "40f810f9916775d0": {
+      "url": "https://kuzstu-nf.ru/wp-content/uploads/2026/06/%D0%A1%D0%B1%D0%BE%D1%80%D0%BD%D0%B8%D0%BA-%D0%92%D1%81%D0%B5%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B9_15-%D0%BC%D0%B0%D1%8F-2026-%D0%B3_%D0%98%D0%A2%D0%9E%D0%93.-2.pdf",
+      "outcome": "false_positive",
+      "org": "WatchGuard",
+      "issue_number": 1876,
+      "recorded_at": "2026-11-06T14:18:10.957120Z"
+    },
+    "64924db22363b430": {
+      "url": "https://www.veeam.com/solution-briefs/vdc_vault_v2_solution_brief_wp.pdf",
+      "outcome": "mismatch",
+      "org": "Veeam",
+      "issue_number": 1872,
+      "recorded_at": "2026-11-07T00:56:50.565661Z"
+    },
+    "873291a651d68ea0": {
+      "url": "https://digital.ai/resource-center/whitepapers/2026-application-security-threat-report/",
+      "outcome": "true_positive",
+      "org": "DigitalAI",
+      "issue_number": 1904,
+      "recorded_at": "2026-11-26T02:04:39.370680Z"
+    },
+    "af47bd28d3038f0a": {
+      "url": "https://www.selecthub.com/p/endpoint-management-software/automox/",
+      "outcome": "false_positive",
+      "org": "Syxsense",
+      "issue_number": 1910,
+      "recorded_at": "2026-11-26T02:13:33.045814Z"
+    },
+    "a45fbf2d7bb09aa3": {
+      "url": "https://www.ic3.gov/CSA/2026/260407.pdf",
+      "outcome": "mismatch",
+      "org": "CISA",
+      "issue_number": 1901,
+      "recorded_at": "2026-11-26T02:21:18.951262Z"
+    },
+    "4a92536ccb6ab2b8": {
+      "url": "https://www.trendmicro.com/en/research/24/h/earth-baku-latest-campaign.html",
+      "outcome": "mismatch",
+      "org": "TrendMicro",
+      "issue_number": 1972,
+      "recorded_at": "2026-12-03T04:09:55.323209Z"
+    },
+    "524a54f8a140f4c6": {
+      "url": "https://hal.science/hal-05475210v1/file/MedIAdata_Bengalore_20260122_v04.pdf",
+      "outcome": "false_positive",
+      "org": "UnitedStatesAirForce",
+      "issue_number": 1971,
+      "recorded_at": "2026-12-12T04:04:01.306186Z"
+    },
+    "fc6476929928d28e": {
+      "url": "https://www.hughes.com/wp-content/uploads/2026/02/Understanding-SASE-A-Strategic-Guide-for-IT-Leaders.pdf",
+      "outcome": "true_positive",
+      "org": "Hughes",
+      "issue_number": 1960,
+      "recorded_at": "2026-12-12T04:10:51.881605Z"
+    },
+    "24b78cd80dce02bb": {
+      "url": "https://www.honeywell.com/content/dam/honeywellbt/en/documents/gated/hon-corp-honeywell-2025-cyber-threat-report.pdf",
+      "outcome": "mismatch",
+      "org": "Honeywell",
+      "issue_number": 1991,
+      "recorded_at": "2026-12-18T23:28:22.924227Z"
+    },
+    "24aee7a2be0e7367": {
+      "url": "https://unicri.org/sites/default/files/2026-05/06_AI%20in%20cybersecurity.pdf",
+      "outcome": "false_positive",
+      "org": "Comcast",
+      "issue_number": 1995,
+      "recorded_at": "2026-12-18T23:37:07.568264Z"
+    }
+  },
+  "rejected_urls": {
+    "cee9891e66981b0c": {
+      "url": "https://ijsra.net/sites/default/files/fulltext_pdf/IJSRA-2026-1164.pdf",
+      "reason": "migrated_legacy_false_positive",
+      "issue_number": 1721,
+      "recorded_at": "2026-08-27T13:26:13.913499Z"
+    },
+    "b1cc056b9962901e": {
+      "url": "https://censys.com/resources/hub/",
+      "reason": "migrated_legacy_mismatch",
+      "issue_number": 1719,
+      "recorded_at": "2026-08-27T14:18:51.657124Z"
+    },
+    "4b1857aa3b6dd5d9": {
+      "url": "https://www.interpol.int/Media/Documents/Publications/Cybercrime/African-Cyberthreat-Assessment-Report-2026",
+      "reason": "migrated_legacy_duplicate",
+      "issue_number": 1714,
+      "recorded_at": "2026-08-27T14:24:14.870111Z"
+    },
+    "c625da295c467e78": {
+      "url": "https://www.biocatch.com/resources",
+      "reason": "migrated_legacy_mismatch",
+      "issue_number": 1728,
+      "recorded_at": "2026-09-01T16:34:15.323755Z"
+    },
+    "40bc35f2cbeef7ff": {
+      "url": "https://www.cybersecurity-insiders.com/research-library/",
+      "reason": "migrated_legacy_false_positive",
+      "issue_number": 1779,
+      "recorded_at": "2026-09-08T15:52:45.175469Z"
+    },
+    "265c77653eea64a4": {
+      "url": "https://cogility.com/wp-content/uploads/2026/03/Insider_Risk_Decay_IEEE_pre_publication_Greitzer.pdf",
+      "reason": "migrated_legacy_duplicate",
+      "issue_number": 1762,
+      "recorded_at": "2026-09-04T06:53:22.124535Z"
+    },
+    "179319ca84e6bc04": {
+      "url": "https://www.enisa.europa.eu/sites/default/files/publications/Health%20Threat%20Landscape.pdf",
+      "reason": "migrated_legacy_false_positive",
+      "issue_number": 1782,
+      "recorded_at": "2026-09-10T01:38:15.581257Z"
+    },
+    "85843b267bd82e3a": {
+      "url": "https://cyberdefenseawards.com/global-infosec-awards-for-2026-winners-by-category/",
+      "reason": "migrated_legacy_false_positive",
+      "issue_number": 1785,
+      "recorded_at": "2026-09-11T03:50:35.817486Z"
+    },
+    "aaa63b2274b78a98": {
+      "url": "https://cf-assets.www.cloudflare.com/slt3lc6tev37/3cSPNEMGs9ayabiOocz06I/19bf4edac8cc1bd8a002b3129280cc40/2026_Cloudflare_Security_Signals_Report.pdf",
+      "reason": "migrated_legacy_duplicate",
+      "issue_number": 1810,
+      "recorded_at": "2026-09-28T13:17:38.693205Z"
+    },
+    "e5c802a81af2dc71": {
+      "url": "https://www.enisa.europa.eu/sites/default/files/publications/ENISA%20Threat%20Landscape%202023.pdf",
+      "reason": "migrated_legacy_duplicate",
+      "issue_number": 1839,
+      "recorded_at": "2026-10-07T01:56:49.566608Z"
+    },
+    "f74987873f5aa2bd": {
+      "url": "https://www.vestnik-sviazy.ru/upload/iblock/d16/d16e622f151d562cb6761a1100b14a84.pdf",
+      "reason": "migrated_legacy_duplicate",
+      "issue_number": 1822,
+      "recorded_at": "2026-10-01T14:17:22.153904Z"
+    },
+    "5055808c44fd6b5b": {
+      "url": "https://labs.cloudsecurityalliance.org/wp-content/uploads/2026/05/ai-exploit-before-patch-structural-defense-gap-v1-csa-styled.pdf",
+      "reason": "migrated_legacy_mismatch",
+      "issue_number": 1824,
+      "recorded_at": "2026-10-05T00:21:51.962473Z"
+    },
+    "f3f46314b7cac524": {
+      "url": "https://www.cyfirma.com/research/tracking-ransomware-aug-2026/",
+      "reason": "migrated_legacy_false_positive",
+      "issue_number": 1816,
+      "recorded_at": "2026-10-05T00:34:33.813316Z"
+    },
+    "916db459c51499cb": {
+      "url": "https://onlinelibrary.wiley.com/doi/10.1155/acis/6730072",
+      "reason": "migrated_legacy_false_positive",
+      "issue_number": 1865,
+      "recorded_at": "2026-10-26T13:23:23.321301Z"
+    },
+    "8bffd72177a556e1": {
+      "url": "https://www.nctech.org/events/event/2026/cybersecurity-q1.html",
+      "reason": "migrated_legacy_false_positive",
+      "issue_number": 1881,
+      "recorded_at": "2026-11-06T13:29:18.056034Z"
+    },
+    "faebca52f325d866": {
+      "url": "https://www.globenewswire.com/news-release/2026/10/08/3377313/0/en/descope-named-multifactor-solution-of-the-year-in-2026-cybersecurity-breakthrough-awards-program.html",
+      "reason": "migrated_legacy_false_positive",
+      "issue_number": 1880,
+      "recorded_at": "2026-11-06T13:53:52.780620Z"
+    },
+    "40f810f9916775d0": {
+      "url": "https://kuzstu-nf.ru/wp-content/uploads/2026/06/%D0%A1%D0%B1%D0%BE%D1%80%D0%BD%D0%B8%D0%BA-%D0%92%D1%81%D0%B5%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B9_15-%D0%BC%D0%B0%D1%8F-2026-%D0%B3_%D0%98%D0%A2%D0%9E%D0%93.-2.pdf",
+      "reason": "migrated_legacy_false_positive",
+      "issue_number": 1876,
+      "recorded_at": "2026-11-06T14:18:10.957120Z"
+    },
+    "64924db22363b430": {
+      "url": "https://www.veeam.com/solution-briefs/vdc_vault_v2_solution_brief_wp.pdf",
+      "reason": "migrated_legacy_mismatch",
+      "issue_number": 1872,
+      "recorded_at": "2026-11-07T00:56:50.565661Z"
+    },
+    "af47bd28d3038f0a": {
+      "url": "https://www.selecthub.com/p/endpoint-management-software/automox/",
+      "reason": "migrated_legacy_false_positive",
+      "issue_number": 1910,
+      "recorded_at": "2026-11-26T02:13:33.045814Z"
+    },
+    "a45fbf2d7bb09aa3": {
+      "url": "https://www.ic3.gov/CSA/2026/260407.pdf",
+      "reason": "migrated_legacy_mismatch",
+      "issue_number": 1901,
+      "recorded_at": "2026-11-26T02:21:18.951262Z"
+    },
+    "4a92536ccb6ab2b8": {
+      "url": "https://www.trendmicro.com/en/research/24/h/earth-baku-latest-campaign.html",
+      "reason": "migrated_legacy_mismatch",
+      "issue_number": 1972,
+      "recorded_at": "2026-12-03T04:09:55.323209Z"
+    },
+    "524a54f8a140f4c6": {
+      "url": "https://hal.science/hal-05475210v1/file/MedIAdata_Bengalore_20260122_v04.pdf",
+      "reason": "migrated_legacy_false_positive",
+      "issue_number": 1971,
+      "recorded_at": "2026-12-12T04:04:01.306186Z"
+    },
+    "24b78cd80dce02bb": {
+      "url": "https://www.honeywell.com/content/dam/honeywellbt/en/documents/gated/hon-corp-honeywell-2025-cyber-threat-report.pdf",
+      "reason": "migrated_legacy_mismatch",
+      "issue_number": 1991,
+      "recorded_at": "2026-12-18T23:28:22.924227Z"
+    },
+    "24aee7a2be0e7367": {
+      "url": "https://unicri.org/sites/default/files/2026-05/06_AI%20in%20cybersecurity.pdf",
+      "reason": "migrated_legacy_false_positive",
+      "issue_number": 1995,
+      "recorded_at": "2026-12-18T23:37:07.568264Z"
+    }
+  },
+  "closed_series_years": {},
+  "last_checked": {}
+}

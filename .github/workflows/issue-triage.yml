@@ -4,8 +4,6 @@ on:
   issues:
     types: [edited]
 
-
-
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
@@ -17,6 +15,7 @@ jobs:
     permissions:
       issues: write
       contents: write
+      actions: write
     runs-on: ubuntu-latest
 
     # Only run on edits by humans on automated discovery issues.
@@ -52,7 +51,19 @@ jobs:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
         run: python .github/scripts/apply-triage-label.py
 
-      - name: Post triage acknowledgement and close
+      - name: Update deterministic discovery state
+        if: steps.parse.outputs.valid == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OUTCOME: ${{ steps.parse.outputs.outcome }}
+          ISSUE: ${{ steps.parse.outputs.issue }}
+        run: python .github/scripts/update-discovery-state.py
+
+      - name: Commit updated discovery artifacts
+        if: steps.parse.outputs.valid == 'true'
+        run: python .github/scripts/commit-discovery-artifacts.py --files both --issue "${{ steps.parse.outputs.issue }}"
+
+      - name: Post triage acknowledgement, dispatch ingest, and close
         if: steps.parse.outputs.valid == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -60,20 +71,5 @@ jobs:
           OUTCOME: ${{ steps.parse.outputs.outcome }}
           AUTHOR: ${{ steps.parse.outputs.author }}
           CLOSE: ${{ steps.parse.outputs.close }}
+          DISPATCH_INGEST: 'true'
         run: python .github/scripts/post-triage-acknowledgement.py
-
-      - name: Record feedback event in artifact
-        if: steps.parse.outputs.valid == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          OUTCOME: ${{ steps.parse.outputs.outcome }}
-          REASON: ${{ steps.parse.outputs.reason }}
-          AUTHOR: ${{ steps.parse.outputs.author }}
-          ISSUE: ${{ steps.parse.outputs.issue }}
-          ISSUE_TITLE: ${{ steps.parse.outputs.title }}
-        run: python .github/scripts/record-feedback-event.py
-
-      - name: Commit updated artifact
-        if: steps.parse.outputs.valid == 'true'
-        run: python .github/scripts/commit-feedback-artifact.py --issue "${{ steps.parse.outputs.issue }}"

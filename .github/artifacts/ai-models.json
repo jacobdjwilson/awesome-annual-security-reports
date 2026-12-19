@@ -70,6 +70,22 @@
       "top_k": 40,
       "max_output_tokens": 65536,
       "comment": "Low temperature for faithful, deterministic PDF-to-Markdown reformatting"
+    },
+    "discovery_search": {
+      "temperature": 0.0,
+      "top_p": 0.95,
+      "top_k": 20,
+      "max_output_tokens": 1024,
+      "thinking_budget": 0,
+      "comment": "Deterministic grounded web search output; thinking_budget 0 prevents internal reasoning tokens from truncating JSON responses"
+    },
+    "discovery_validation": {
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "top_k": 20,
+      "max_output_tokens": 1024,
+      "thinking_budget": 0,
+      "comment": "Deterministic evidence-based candidate verification; thinking_budget 0 guarantees full JSON output"
     }
   },
   "retry_policy": {

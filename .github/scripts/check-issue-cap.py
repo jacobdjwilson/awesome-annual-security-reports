@@ -13,7 +13,7 @@ Outputs:
     max_issues (int): Maximum allowed open automated issues.
 
 JSON Artifact Dependencies:
-    .github/artifacts/workflow-config.json (workflow.discovery.max_open_automated_issues, workflow.pull_request.labels)
+    .github/artifacts/workflow-config.json (workflow.discovery.max_open_automated_issues, workflow.discovery.report_suggestion_label)
 """
 
 import os
@@ -49,10 +49,11 @@ def main():
     if max_issues is None:
         raise ValueError("Missing 'discovery.max_open_automated_issues' in workflow-config.json")
 
-    labels = config.get("pull_request", {}).get("labels", [])
-    auto_label = labels[0] if labels else "automated"
+    suggestion_label = config.get("discovery", {}).get("report_suggestion_label")
+    if not suggestion_label:
+        raise ValueError("Missing 'discovery.report_suggestion_label' in workflow-config.json")
 
-    open_count_str = run_cmd(f'gh issue list --state open --label "{auto_label}" --json number -q length')
+    open_count_str = run_cmd(f'gh issue list --state open --label "{suggestion_label}" --json number -q length')
     open_count = int(open_count_str) if open_count_str.isdigit() else 0
 
     print(f"Open automated issues: {open_count} / {max_issues}")

@@ -2,7 +2,7 @@
 Operational Purpose:
     Universal Step Summary generator for GitHub Actions workflows. Formats rich telemetry,
     status indicators, issue tables, and metrics across all workflows (security pipeline,
-    integrity validator, refresh conversions, README audit, discovery, ingest, learner, and lint)
+    integrity validator, refresh conversions, README audit, discovery, ingest, and lint)
     and writes them to $GITHUB_STEP_SUMMARY.
 
 Required Environment Variables:
@@ -460,7 +460,7 @@ def write_readme_audit_summary(f, findings_file: str = ".github/artifacts/readme
 
 
 # ============================================================
-# REPORT DISCOVERY, INGEST, LEARNER, AND LINT SUMMARIES
+# REPORT DISCOVERY, INGEST, AND LINT SUMMARIES
 # ============================================================
 def write_discovery_summary(f):
     repo = get_env("GITHUB_REPO")
@@ -493,24 +493,32 @@ def write_discovery_summary(f):
     land_f = get_env("LAND_F", "0")
     t_curr = get_env("T_CURR", "0")
     t_stale = get_env("T_STALE", "0")
-    t_old = get_env("T_OLD", "0")
-    
+    hub_hits = get_env("HUB_HITS", "0")
+    grounded_searches = get_env("GROUNDED_SEARCHES", "0")
+    rejected_gates = get_env("REJECTED_GATES", "0")
+    rejected_ai = get_env("REJECTED_AI", "0")
+    exact_dups = get_env("EXACT_DUPS", "0")
+
     vt_clean = safe_int(get_env("VT_CLEAN", "0"))
     vt_susp = safe_int(get_env("VT_SUSP", "0"))
     vt_mal = safe_int(get_env("VT_MAL", "0"))
 
-    f.write("### 🔭 Search Coverage\n\n")
+    f.write("### 🔭 Discovery v2 Coverage\n\n")
     f.write("| Metric | Value |\n|--------|-------|\n")
-    f.write(f"| Tasks run | {tasks} |\n")
+    f.write(f"| Active sources checked | {tasks} |\n")
     f.write(f"| — Current year | {t_curr} |\n")
-    f.write(f"| — One year stale | {t_stale} |\n")
-    f.write(f"| — Older gaps | {t_old} |\n")
-    f.write(f"| Suppressed | {suppressed} |\n\n")
+    f.write(f"| — Previous year | {t_stale} |\n")
+    f.write(f"| Tier 1 hub hits | {hub_hits} |\n")
+    f.write(f"| Tier 2 grounded searches | {grounded_searches} |\n")
+    f.write(f"| Rejected by hard gates | {rejected_gates} |\n")
+    f.write(f"| Rejected by AI evidence check | {rejected_ai} |\n")
+    f.write(f"| Exact SHA-256 PDF dups | {exact_dups} |\n")
+    f.write(f"| Total suppressed | {suppressed} |\n\n")
 
-    f.write(f"### 📋 Issues Created: {created}\n\n")
+    f.write(f"### 📋 Verified Issues Created: {created}\n\n")
     f.write("| Find Type | Count |\n|-----------|-------|\n")
     f.write(f"| 📥 Direct PDF | {pdf_f} |\n")
-    f.write(f"| 🔒 Gated landing page | {land_f} |\n\n")
+    f.write(f"| 🔒 Landing page | {land_f} |\n\n")
 
     vt_total = vt_clean + vt_susp + vt_mal
     if vt_total > 0:
@@ -541,33 +549,6 @@ def write_ingest_summary(f):
 
     if pr_num:
         f.write(f"| Pull Request | [#{pr_num}](https://github.com/{repo}/pull/{pr_num}) |\n")
-
-
-def write_learner_summary(f):
-    run_url = get_env("RUN_URL")
-    last_run = get_env("LAST_RUN")
-    total = get_env("TOTAL_EVENTS", "0")
-    tp = get_env("TRUE_POS", "0")
-    fp = get_env("FALSE_POS", "0")
-    dup = get_env("DUPLICATES", "0")
-    mm = get_env("MISMATCHES", "0")
-    thresh_delta = get_env("THRESH_DELTA", "0")
-    block_count = get_env("BLOCKED_DOMAINS", "0")
-    trust_count = get_env("TRUSTED_DOMAINS", "0")
-    summary = get_env("GEMINI_SUMMARY", "No summary provided.")
-
-    f.write("## 🧠 Discovery Feedback Learner\n\n")
-    f.write("| Detail | Value |\n|---|---|\n")
-    f.write(f"| Last run | {last_run} |\n")
-    f.write(f"| Total feedback events | {total} |\n")
-    f.write(f"| ✅ True positives | {tp} |\n")
-    f.write(f"| 🚫 False positives | {fp} |\n")
-    f.write(f"| 🔁 Duplicates | {dup} |\n")
-    f.write(f"| ⚠️ Mismatches | {mm} |\n")
-    f.write(f"| Score threshold delta | {thresh_delta} |\n")
-    f.write(f"| Domains blocked | {block_count} |\n")
-    f.write(f"| Domains trusted | {trust_count} |\n\n")
-    f.write(f"### Gemini Summary\n\n{summary}\n")
 
 
 def write_lint_summary(f):
@@ -668,8 +649,6 @@ def main() -> int:
             write_discovery_summary(summary_file)
         elif wf == "ingest":
             write_ingest_summary(summary_file)
-        elif wf == "learner":
-            write_learner_summary(summary_file)
         elif wf == "lint":
             write_lint_summary(summary_file)
         elif wf in ("ci_gate", "ci-gate", "ci"):

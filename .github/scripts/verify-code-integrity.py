@@ -18,7 +18,8 @@ JSON Artifact Dependencies:
     .github/artifacts/workflow-config.json
     .github/artifacts/ai-models.json
     .github/artifacts/report-categories.json
-    .github/artifacts/discovery-feedback.json
+    .github/artifacts/discovery-sources.json
+    .github/artifacts/discovery-state.json
     .github/artifacts/readme-updater-config.json
     .github/artifacts/google-search-config.json
 """
@@ -119,9 +120,49 @@ def check_json_artifacts(artifacts_dir: str = ".github/artifacts") -> Tuple[int,
             with open(wf_cfg_path, "r", encoding="utf-8") as f:
                 wf_cfg = json.load(f)
             wf = wf_cfg.get("workflow", {})
-            for key in ["discovery", "conversion", "validation", "pull_request"]:
+            for key in ["discovery", "issue_triage", "conversion", "validation", "pull_request"]:
                 if key not in wf:
                     errors.append(f"workflow-config.json missing 'workflow.{key}' section")
+            # Validate all prompt paths declared in workflow-config.json exist
+            for section_name, section in wf.items():
+                if isinstance(section, dict):
+                    for k, v in section.items():
+                        if k.endswith("_prompt_path") and isinstance(v, str) and not Path(v).exists():
+                            errors.append(f"workflow-config.json '{section_name}.{k}' points to missing prompt: {v}")
+        except Exception:
+            pass
+
+    gsc_path = Path(artifacts_dir) / "google-search-config.json"
+    if gsc_path.exists():
+        try:
+            with open(gsc_path, "r", encoding="utf-8") as f:
+                gs = json.load(f).get("google_search", {})
+            p_path = gs.get("url_search_prompt_path")
+            if p_path and not Path(p_path).exists():
+                errors.append(f"google-search-config.json 'url_search_prompt_path' missing: {p_path}")
+        except Exception:
+            pass
+
+    src_path = Path(artifacts_dir) / "discovery-sources.json"
+    if src_path.exists():
+        try:
+            with open(src_path, "r", encoding="utf-8") as f:
+                src = json.load(f)
+            if not isinstance(src.get("sources"), dict):
+                errors.append("discovery-sources.json missing 'sources' object")
+            if not isinstance(src.get("multi_part_tlds"), list):
+                errors.append("discovery-sources.json missing 'multi_part_tlds' array")
+        except Exception:
+            pass
+
+    state_path = Path(artifacts_dir) / "discovery-state.json"
+    if state_path.exists():
+        try:
+            with open(state_path, "r", encoding="utf-8") as f:
+                st = json.load(f)
+            for key in ("seen_urls", "rejected_urls", "closed_series_years", "last_checked"):
+                if not isinstance(st.get(key), dict):
+                    errors.append(f"discovery-state.json missing '{key}' object")
         except Exception:
             pass
 

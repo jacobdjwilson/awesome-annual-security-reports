@@ -14,6 +14,7 @@ Required Environment Variables:
     GITHUB_OUTPUT (optional): Path to write step outputs.
 
 Outputs:
+    downloaded (bool): 'true' if a valid PDF was downloaded, 'false' if manual PDF upload is required.
     file_path: Relative path to saved PDF.
     file_name: Canonical filename of the saved PDF.
     file_size: Size in bytes of the downloaded PDF.
@@ -82,14 +83,16 @@ class DownloadPdfConfigLoader:
 
 
 def derive_filename(url: str, org: str, title: str, year: str) -> str:
+    safe_org = re.sub(r"[^A-Za-z0-9]", "", org)
+    safe_title = re.sub(r"[^A-Za-z0-9\-]", "", re.sub(r"[\s_]+", "-", title)).strip("-") if title else "Security-Report"
+    if safe_org and year.isdigit():
+        return f"{safe_org}-{safe_title}-{year}.pdf"
+
     parsed = urllib.parse.urlparse(url)
     raw_name = Path(parsed.path).name.split("?")[0].split("#")[0]
     if raw_name.lower().endswith(".pdf") and len(raw_name) > 4:
         return raw_name
-
-    safe_org = re.sub(r"[^A-Za-z0-9\-]", "", org.replace(" ", "-"))
-    safe_title = re.sub(r"[^A-Za-z0-9\-]", "", title.replace(" ", "-")) if title else "Security-Report"
-    return f"{safe_org}-{safe_title}-{year}.pdf"
+    return f"{safe_org or 'Report'}-{safe_title}-{year}.pdf"
 
 
 def download_file(url: str, dest_path: Path, max_attempts: int = 3, timeout: int = 120) -> bool:
@@ -158,15 +161,33 @@ def main() -> int:
         return 1
 
     if header != expected_magic:
-        print(f"❌ Downloaded file is not a valid PDF (header: '{header}', expected: '{expected_magic}').", file=sys.stderr)
+        print(f"⊘ Downloaded content is not a PDF (header: '{header}', expected: '{expected_magic}').")
         dest_path.unlink(missing_ok=True)
-        return 1
+        if gh_output:
+            with open(gh_output, "a", encoding="utf-8") as f:
+                f.write("downloaded=false\n")
+        if issue_number and os.environ.get("GH_TOKEN"):
+            comment_body = (
+                "🔒 **Manual PDF needed** — this URL returned a web page (likely a gated download form), not a direct PDF.\n\n"
+                "To finish ingestion from GitHub:\n"
+                "1. Download the PDF from the link above.\n"
+                "2. Attach the `.pdf` file in a comment on this issue.\n"
+                "3. Re-run `Auto-Ingest Report Suggestion` (or toggle the `accepted` label)."
+            )
+            subprocess.run(["gh", "issue", "comment", str(issue_number), "--body", comment_body], capture_output=True)
+            subprocess.run(
+                ["gh", "label", "create", "needs-pdf", "--color", "fbca04", "--description", "Accepted report awaiting manual PDF attachment"],
+                capture_output=True,
+            )
+            subprocess.run(["gh", "issue", "edit", str(issue_number), "--add-label", "needs-pdf"], capture_output=True)
+        return 0
 
     file_size = dest_path.stat().st_size
     print(f"✓ PDF verified — {file_size} bytes at {dest_path.as_posix()}")
 
     if gh_output:
         with open(gh_output, "a", encoding="utf-8") as f:
+            f.write("downloaded=true\n")
             f.write(f"file_path={dest_path.as_posix()}\n")
             f.write(f"file_name={filename}\n")
             f.write(f"file_size={file_size}\n")

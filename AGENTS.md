@@ -22,7 +22,7 @@ When working on this repository, you must adhere to the following strict guideli
 
 ## 2. Configuration and Artifact Standards
 - **No Hardcoded Values.** Scripts must never hardcode configuration values, thresholds, retry counts, time delays, model names, prompt paths, label names, or operational settings.
-- **Use JSON Artifacts.** All configuration must be loaded from JSON artifacts located in `.github/artifacts/` (e.g., `workflow-config.json`, `ai-models.json`, `report-categories.json`, `discovery-feedback.json`, `readme-updater-config.json`, `google-search-config.json`).
+- **Use JSON Artifacts.** All configuration must be loaded from JSON artifacts located in `.github/artifacts/` (e.g., `workflow-config.json`, `ai-models.json`, `report-categories.json`, `discovery-sources.json`, `discovery-state.json`, `readme-updater-config.json`, `google-search-config.json`).
 - **Standardized Artifact Architecture.** All JSON artifacts in `.github/artifacts/` must adhere to uniform structural principles:
   1. **Self-Documenting Schema**: Include `_comment` or `comment` attributes on complex sections or thresholds explaining operational rationale.
   2. **Semantic Hierarchy**: Organize settings into logical sub-objects by pipeline task or domain (e.g., `workflow.discovery`, `workflow.conversion`, `configurations.<task>`, `task_models.<task>`).

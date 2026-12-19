@@ -1,0 +1,3139 @@
+{
+  "_comment": "Curated registry of recurring annual security report series tracked by report-discovery.py. Only 'active' series are checked. Set status to 'paused' or 'retired' (or check 'Stop Tracking' on a discovery issue) to silence a series permanently.",
+  "schema_version": "1.0",
+  "generated_at": "2026-12-18T23:46:26.961095Z",
+  "multi_part_tlds": [
+    "co.uk",
+    "gov.uk",
+    "org.uk",
+    "ac.uk",
+    "net.uk",
+    "gov.au",
+    "com.au",
+    "org.au",
+    "edu.au",
+    "net.au",
+    "gc.ca",
+    "gov.ca",
+    "co.jp",
+    "go.jp",
+    "or.jp",
+    "co.nz",
+    "govt.nz",
+    "gov.sg",
+    "com.sg",
+    "org.sg",
+    "gov.in",
+    "co.in",
+    "ac.in",
+    "gov.za",
+    "co.za",
+    "com.br",
+    "gov.br",
+    "org.br",
+    "co.il",
+    "gov.il"
+  ],
+  "sources": {
+    "Accenture-State-of-Cybersecurity": {
+      "org": "Accenture",
+      "org_slug": "Accenture",
+      "title": "State of Cybersecurity",
+      "canonical_domain": "accenture.com",
+      "hub_url": "https://www.accenture.com/us-en/insights/security/state-cybersecurity-2025",
+      "existing_years": [
+        2021,
+        2023,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "AICD-Directors-Introduction-to-AI": {
+      "org": "Australian Institute of Company Directors",
+      "org_slug": "AICD",
+      "title": "Directors Introduction to AI",
+      "canonical_domain": "aicd.com.au",
+      "hub_url": "https://www.aicd.com.au/innovative-technology/digital-business/artificial-intelligence/governance-of-ai.html",
+      "existing_years": [
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Akamai-State-of-Apps-and-API-Security": {
+      "org": "Akamai",
+      "org_slug": "Akamai",
+      "title": "State of Apps and API Security",
+      "canonical_domain": "akamai.com",
+      "hub_url": "https://www.akamai.com/blog/security/year-review-2025-ai-apis-audacity",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Allianz-Commercial-Cyber-Security-Trends": {
+      "org": "Allianz",
+      "org_slug": "Allianz",
+      "title": "Commercial Cyber Security Trends",
+      "canonical_domain": "allianz.com",
+      "hub_url": "https://commercial.allianz.com/content/dam/onemarketing/commercial/commercial/reports/Allianz-Commercial-Cyber-Security-Trends-2023.pdf",
+      "existing_years": [
+        2023,
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Allianz-Risk-Barometer": {
+      "org": "Allianz",
+      "org_slug": "Allianz",
+      "title": "Risk Barometer",
+      "canonical_domain": "allianz.com",
+      "hub_url": "https://commercial.allianz.com/content/dam/onemarketing/commercial/commercial/reports/allianz-risk-barometer-2026.pdf",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Altitude-Cyber-Cybersecurity-Market-Review": {
+      "org": "Altitude",
+      "org_slug": "Altitude",
+      "title": "Cyber Cybersecurity Market Review",
+      "canonical_domain": "altitudecyber.com",
+      "hub_url": "https://www.altitudecyber.com/resources/altitude-cyber-market-reviews",
+      "existing_years": [
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "ArticWolfLabs-Threat-Report": {
+      "org": "Artic Wolf Labs",
+      "org_slug": "ArticWolfLabs",
+      "title": "Threat Report",
+      "canonical_domain": "arcticwolf.com",
+      "hub_url": "",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "ASD-Cyber-Threat-Report": {
+      "org": "Australian Signals Directorate",
+      "org_slug": "ASD",
+      "title": "Cyber Threat Report",
+      "canonical_domain": "asd.gov.au",
+      "hub_url": "https://www.asd.gov.au/news/2025-10-14-australian-signals-directorate-releases-annual-cyber-threat-report-2024-25",
+      "existing_years": [
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Atbay-InsurSec-Report": {
+      "org": "At Bay",
+      "org_slug": "Atbay",
+      "title": "InsurSec Report",
+      "canonical_domain": "at-bay.com",
+      "hub_url": "https://www.at-bay.com/2026-insursec-report/",
+      "existing_years": [
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "BeazleySecurity-Quarterly-Threat-Report-Q1": {
+      "org": "BeazleySecurity",
+      "org_slug": "BeazleySecurity",
+      "title": "Quarterly Threat Report Q1",
+      "canonical_domain": "beazley.security",
+      "hub_url": "https://beazley.security/insights/quarterly-threat-report-first-quarter-2026",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "BeyondTrust-Microsoft-Vulnerability-Report": {
+      "org": "Beyond Trust",
+      "org_slug": "BeyondTrust",
+      "title": "Microsoft Vulnerability Report",
+      "canonical_domain": "beyondtrust.com",
+      "hub_url": "https://www.beyondtrust.com/resources/whitepapers/microsoft-vulnerability-report",
+      "existing_years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Binalyze-The-State-of-Cybersecurity-Investigations": {
+      "org": "Binalyze",
+      "org_slug": "Binalyze",
+      "title": "The State of Cybersecurity Investigations",
+      "canonical_domain": "binalyze.com",
+      "hub_url": "https://www.binalyze.com/cybersecurity-investigations-report-2026",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "BioCatch-Digital-Banking-Fraud-Trends-in-the-United-States": {
+      "org": "Biocatch",
+      "org_slug": "BioCatch",
+      "title": "Digital Banking Fraud Trends in the United States",
+      "canonical_domain": "biocatch.com",
+      "hub_url": "https://www.biocatch.com/press-release/u.s.-financial-institutions-report-168-spike-in-detected-money-laundering-accounts",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Biocatch-Global-Scams-Report": {
+      "org": "Bio Catch",
+      "org_slug": "Biocatch",
+      "title": "Global Scams Report",
+      "canonical_domain": "biocatch.com",
+      "hub_url": "https://www.biocatch.com/press-release/banking-scams-up-65-globally-in-last-year",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "BlackDuck-Open-Source-Risk-Analysis-Report": {
+      "org": "Black Duck",
+      "org_slug": "BlackDuck",
+      "title": "Open Source Risk Analysis Report",
+      "canonical_domain": "blackduck.com",
+      "hub_url": "https://www.blackduck.com/resources/analyst-reports/open-source-security-risk-analysis.html",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "CatoNetworks-Threat-Report": {
+      "org": "Cato Networks",
+      "org_slug": "CatoNetworks",
+      "title": "Threat Report",
+      "canonical_domain": "catonetworks.com",
+      "hub_url": "https://www.catonetworks.com/resources/2025-cato-ctrl-threat-report-rise-of-zero-knowledge-threat-actor/",
+      "existing_years": [
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Censys-State-of-the-Internet": {
+      "org": "Censys",
+      "org_slug": "Censys",
+      "title": "State of the Internet",
+      "canonical_domain": "censys.com",
+      "hub_url": "https://censys.com/reports/2025-sotir",
+      "existing_years": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Chainalysis-Crypto-Crime-Report": {
+      "org": "Chainalysis",
+      "org_slug": "Chainalysis",
+      "title": "Crypto Crime Report",
+      "canonical_domain": "chainalysis.com",
+      "hub_url": "https://www.chainalysis.com/reports/crypto-crime-2026/",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Chainguard-State-of-Trusted-Open-Source": {
+      "org": "Chainguard",
+      "org_slug": "Chainguard",
+      "title": "State of Trusted Open Source",
+      "canonical_domain": "chainguard.dev",
+      "hub_url": "https://www.chainguard.dev/unchained/the-state-of-trusted-open-source-december-2025",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Checkmarx-Future-of-Application-Security": {
+      "org": "Checkmarx",
+      "org_slug": "Checkmarx",
+      "title": "Future of Application Security",
+      "canonical_domain": "checkmarx.com",
+      "hub_url": "https://checkmarx.com/report-future-of-appsec-2025/",
+      "existing_years": [
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "CheckPoint-Cloud-Security-Report": {
+      "org": "Checkpoint",
+      "org_slug": "CheckPoint",
+      "title": "Cloud Security Report",
+      "canonical_domain": "checkpoint.com",
+      "hub_url": "https://www.checkpoint.com/resources/items/report-cloud-security-report-2025",
+      "existing_years": [
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "CheckPoint-Cybersecurity-Report": {
+      "org": "Check Point",
+      "org_slug": "CheckPoint",
+      "title": "Cybersecurity Report",
+      "canonical_domain": "checkpoint.com",
+      "hub_url": "https://blog.checkpoint.com/executive-insights/the-2026-tech-tsunami-ai-quantum-and-web-4-0-collide/",
+      "existing_years": [
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Cisco-Data-Privacy-Benchmark-Study": {
+      "org": "Cisco",
+      "org_slug": "Cisco",
+      "title": "Data Privacy Benchmark Study",
+      "canonical_domain": "cisco.com",
+      "hub_url": "",
+      "existing_years": [
+        2022,
+        2023
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Cisco-Privacy-Benchmark-Study": {
+      "org": "Cisco",
+      "org_slug": "Cisco",
+      "title": "Privacy Benchmark Study",
+      "canonical_domain": "cisco.com",
+      "hub_url": "https://www.cisco.com/c/en/us/about/trust-center/data-privacy-benchmark-study.html",
+      "existing_years": [
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Cisco-State-of-AI-Security": {
+      "org": "Cisco",
+      "org_slug": "Cisco",
+      "title": "State of AI Security",
+      "canonical_domain": "cisco.com",
+      "hub_url": "https://blogs.cisco.com/ai/cisco-state-of-ai-security-2026-report",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Cisco-Talos-Year-in-Review": {
+      "org": "Cisco",
+      "org_slug": "Cisco",
+      "title": "Talos Year in Review",
+      "canonical_domain": "cisco.com",
+      "hub_url": "https://newsroom.cisco.com/c/r/newsroom/en/us/a/y2026/m03/2025-talos-year-in-review-speed-scale-and-staying-power.html",
+      "existing_years": [
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Coalition-Cyber-Claims-Report": {
+      "org": "Coalition",
+      "org_slug": "Coalition",
+      "title": "Cyber Claims Report",
+      "canonical_domain": "coalitioninc.com",
+      "hub_url": "https://web.coalitioninc.com/webinar-2026-Cyber-Claims-Report-2026-03-05.html",
+      "existing_years": [
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Cobalt-State-of-Pentesting": {
+      "org": "Cobalt",
+      "org_slug": "Cobalt",
+      "title": "State of Pentesting",
+      "canonical_domain": "cobalt.io",
+      "hub_url": "https://resource.cobalt.io/state-of-pentesting-2026",
+      "existing_years": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Code42-Annual-Data-Exposure-Report": {
+      "org": "Code42",
+      "org_slug": "Code42",
+      "title": "Annual Data Exposure Report",
+      "canonical_domain": "",
+      "hub_url": "",
+      "existing_years": [
+        2022,
+        2023,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Cofense-Annual-State-of-Phishing-Report": {
+      "org": "Cofense",
+      "org_slug": "Cofense",
+      "title": "Annual State of Phishing Report",
+      "canonical_domain": "cofense.com",
+      "hub_url": "",
+      "existing_years": [
+        2021,
+        2022
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Comcast-Business-Cybersecurity-Threat-Report": {
+      "org": "Comcast",
+      "org_slug": "Comcast",
+      "title": "Business Cybersecurity Threat Report",
+      "canonical_domain": "comcast.com",
+      "hub_url": "https://business.comcast.com/about-us/press-releases/2025/cb-releases-2025-cybersecurity-threat-report",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Connectwise-MSP-Threat-Report": {
+      "org": "Connectwise",
+      "org_slug": "Connectwise",
+      "title": "MSP Threat Report",
+      "canonical_domain": "vmblog.com",
+      "hub_url": "https://vmblog.com/news/connectwise-2026-msp-threat-report-spotlights-how-identity-abuse-is-redefining-msp-risk/",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Crowdstrike-Global-Threat-Report": {
+      "org": "Crowd Strike",
+      "org_slug": "Crowdstrike",
+      "title": "Global Threat Report",
+      "canonical_domain": "crowdstrike.com",
+      "hub_url": "https://ir.crowdstrike.com/news-releases/news-release-details/2026-crowdstrike-global-threat-report-ai-accelerates-adversaries",
+      "existing_years": [
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Crowdstrike-Threat-Hunting-Report": {
+      "org": "Crowd Strike",
+      "org_slug": "Crowdstrike",
+      "title": "Threat Hunting Report",
+      "canonical_domain": "crowdstrike.com",
+      "hub_url": "https://www.crowdstrike.com/en-us/blog/crowdstrike-2026-threat-hunting-report/",
+      "existing_years": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "CyberArk-Identity-Security-Threat-Landscape": {
+      "org": "CyberArk",
+      "org_slug": "CyberArk",
+      "title": "Identity Security Threat Landscape",
+      "canonical_domain": "cyberark.com",
+      "hub_url": "https://www.cyberark.com/resources/ebooks/2025-identity-security-landscape",
+      "existing_years": [
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "CyberEdge-CDR-Report": {
+      "org": "Cyberedge",
+      "org_slug": "CyberEdge",
+      "title": "CDR Report",
+      "canonical_domain": "",
+      "hub_url": "",
+      "existing_years": [
+        2022,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "CyberProof-Global-Threat-Intelligence-Report": {
+      "org": "CyberProof",
+      "org_slug": "CyberProof",
+      "title": "Global Threat Intelligence Report",
+      "canonical_domain": "cyberproof.com",
+      "hub_url": "https://www.cyberproof.com/blog/cyberproof-2026-global-threat-intelligence-report/",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Cyberreason-Ransomware-The-True-Cost-to-Business": {
+      "org": "Cyberreason",
+      "org_slug": "Cyberreason",
+      "title": "Ransomware The True Cost to Business",
+      "canonical_domain": "",
+      "hub_url": "",
+      "existing_years": [
+        2022,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Cyble-Global-Threat-Landscape": {
+      "org": "Cyble",
+      "org_slug": "Cyble",
+      "title": "Global Threat Landscape",
+      "canonical_domain": "cyble.com",
+      "hub_url": "https://cyble.com/resources/research-reports/global-threat-landscape-report-h1-2025/",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Cyentia-Information-Risk-Insights-Study": {
+      "org": "Cyentia",
+      "org_slug": "Cyentia",
+      "title": "Information Risk Insights Study",
+      "canonical_domain": "cyentia.com",
+      "hub_url": "https://www.cyentia.com/iris2025/",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Darktrace-Annual-Threat-Report": {
+      "org": "Darktrace",
+      "org_slug": "Darktrace",
+      "title": "Annual Threat Report",
+      "canonical_domain": "darktrace.com",
+      "hub_url": "https://www.darktrace.com/resources/annual-threat-report-2026",
+      "existing_years": [
+        2024,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "DataDog-State-of-Cloud-Security": {
+      "org": "Data Dog",
+      "org_slug": "DataDog",
+      "title": "State of Cloud Security",
+      "canonical_domain": "datadoghq.com",
+      "hub_url": "https://www.datadoghq.com/state-of-cloud-security/",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "DataDog-State-of-DevSecOps": {
+      "org": "Data Dog",
+      "org_slug": "DataDog",
+      "title": "State of DevSecOps",
+      "canonical_domain": "datadoghq.com",
+      "hub_url": "https://www.datadoghq.com/state-of-devsecops/",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "DeepInstinct-Cyber-Threat-Landscape-Report": {
+      "org": "Deep Instinct",
+      "org_slug": "DeepInstinct",
+      "title": "Cyber Threat Landscape Report",
+      "canonical_domain": "deepinstinct.com",
+      "hub_url": "https://info.deepinstinct.com/2025_cyber_threat_landscape_report",
+      "existing_years": [
+        2021,
+        2022,
+        2023,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Deepstrike-Cybersecurity-Statistics": {
+      "org": "Deepstrike",
+      "org_slug": "Deepstrike",
+      "title": "Cybersecurity Statistics",
+      "canonical_domain": "deepstrike.io",
+      "hub_url": "https://deepstrike.io/blog/cybersecurity-statistics-2025-threats-trends-challenges",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Delinea-AI-in-Identity-Security-Report": {
+      "org": "Delinea",
+      "org_slug": "Delinea",
+      "title": "AI in Identity Security Report",
+      "canonical_domain": "delinea.com",
+      "hub_url": "https://delinea.com/resources/2025-ai-in-identity-security",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Deloitte-Future-of-Cyber-Survey": {
+      "org": "Deloitte",
+      "org_slug": "Deloitte",
+      "title": "Future of Cyber Survey",
+      "canonical_domain": "deloitte.com",
+      "hub_url": "https://www.deloitte.com/ce/en/services/consulting-risk/research/global-future-of-cyber.html",
+      "existing_years": [
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "DigitalAI-Application-Security-Threat-Report": {
+      "org": "Digital AI",
+      "org_slug": "DigitalAI",
+      "title": "Application Security Threat Report",
+      "canonical_domain": "digital.ai",
+      "hub_url": "https://digital.ai/resource-center/whitepapers/2026-application-security-threat-report/",
+      "existing_years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "DNSFilter-Annual-Security-Report": {
+      "org": "DNS Filter",
+      "org_slug": "DNSFilter",
+      "title": "Annual Security Report",
+      "canonical_domain": "dnsfilter.com",
+      "hub_url": "https://explore.dnsfilter.com/2025-annual-security-report",
+      "existing_years": [
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "DomainTools-Threat-Hunting-Report": {
+      "org": "Domain Tools",
+      "org_slug": "DomainTools",
+      "title": "Threat Hunting Report",
+      "canonical_domain": "",
+      "hub_url": "",
+      "existing_years": [
+        2021,
+        2022
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Dragos-OT-Cybersecurity-Report-A-Year-in-Review": {
+      "org": "Dragos",
+      "org_slug": "Dragos",
+      "title": "OT Cybersecurity Report A Year in Review",
+      "canonical_domain": "dragos.com",
+      "hub_url": "https://www.dragos.com/ot-cybersecurity-year-in-review",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Dragos-Year-In-Review-Report": {
+      "org": "Dragos",
+      "org_slug": "Dragos",
+      "title": "Year In Review Report",
+      "canonical_domain": "dragos.com",
+      "hub_url": "",
+      "existing_years": [
+        2022,
+        2023
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Edgescan-Vulnerability-Statistics-Report": {
+      "org": "Edgescan",
+      "org_slug": "Edgescan",
+      "title": "Vulnerability Statistics Report",
+      "canonical_domain": "edgescan.com",
+      "hub_url": "",
+      "existing_years": [
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Elastic-Global-Threat-Report": {
+      "org": "Elastic",
+      "org_slug": "Elastic",
+      "title": "Global Threat Report",
+      "canonical_domain": "elastic.co",
+      "hub_url": "https://www.elastic.co/resources/security/report/global-threat-report",
+      "existing_years": [
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "ENISA-Threat-Landscape": {
+      "org": "ENISA",
+      "org_slug": "ENISA",
+      "title": "Threat Landscape",
+      "canonical_domain": "europa.eu",
+      "hub_url": "https://www.enisa.europa.eu/publications/enisa-threat-landscape-2026",
+      "existing_years": [
+        2016,
+        2017,
+        2018,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Ensign-Cyber-Threat-Landscape-Report": {
+      "org": "Ensign",
+      "org_slug": "Ensign",
+      "title": "Cyber Threat Landscape Report",
+      "canonical_domain": "ensigninfosecurity.com",
+      "hub_url": "https://www.ensigninfosecurity.com/resources/threat-insights/cyber-threat-landscape-report-2025",
+      "existing_years": [
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Eset-Threat-Report": {
+      "org": "Eset",
+      "org_slug": "Eset",
+      "title": "Threat Report",
+      "canonical_domain": "eset.com",
+      "hub_url": "https://www.eset.com/us/business/resource-center/reports/eset-mdr-threat-report-q1-2026",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "EuropeanPaymentsCouncil-Payments-Threats-and-Fraud-Trends-Report": {
+      "org": "European Payments Council",
+      "org_slug": "EuropeanPaymentsCouncil",
+      "title": "Payments Threats and Fraud Trends Report",
+      "canonical_domain": "europeanpaymentscouncil.eu",
+      "hub_url": "https://www.europeanpaymentscouncil.eu/search?qry=&kb%5B0%5D=ctype%3Akb_document",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Europool-Internet-Organized-Crime-Threat-Assessment": {
+      "org": "Europool",
+      "org_slug": "Europool",
+      "title": "Internet Organized Crime Threat Assessment",
+      "canonical_domain": "europa.eu",
+      "hub_url": "https://www.europol.europa.eu/publications-events/main-reports/iocta-report",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Expel-Annual-Threat-Report": {
+      "org": "Expel",
+      "org_slug": "Expel",
+      "title": "Annual Threat Report",
+      "canonical_domain": "expel.com",
+      "hub_url": "https://expel.com/annual-threat-report/",
+      "existing_years": [
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "FAIRInstitute-State-Of-Cyber-Risk-Management-Report": {
+      "org": "FAIR Institute",
+      "org_slug": "FAIRInstitute",
+      "title": "State Of Cyber Risk Management Report",
+      "canonical_domain": "fairinstitute.org",
+      "hub_url": "https://www.fairinstitute.org/state-of-crm-2025",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "FBI-Internet-Crime-Report": {
+      "org": "FBI",
+      "org_slug": "FBI",
+      "title": "Internet Crime Report",
+      "canonical_domain": "fbi.gov",
+      "hub_url": "",
+      "existing_years": [
+        2020,
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Fidelis-AWS-Cloud-Security-Report": {
+      "org": "Fidelis",
+      "org_slug": "Fidelis",
+      "title": "AWS Cloud Security Report",
+      "canonical_domain": "fidelissecurity.com",
+      "hub_url": "",
+      "existing_years": [
+        2021,
+        2022
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Flashpoint-Threat-Intel-Report": {
+      "org": "Flashpoint",
+      "org_slug": "Flashpoint",
+      "title": "Threat Intel Report",
+      "canonical_domain": "flashpoint.io",
+      "hub_url": "https://flashpoint.io/resources/report/flashpoint-global-threat-intelligence-report-2026/",
+      "existing_years": [
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Flexera-Annual-Vulnerability-Review": {
+      "org": "Flexera",
+      "org_slug": "Flexera",
+      "title": "Annual Vulnerability Review",
+      "canonical_domain": "flexera.com",
+      "hub_url": "https://info.flexera.com/SVM-REPORT-Annual-Vulnerability-Review?lead_source=Organic%20Search",
+      "existing_years": [
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "FluidAttacks-State-of-Attacks": {
+      "org": "Fluid Attacks",
+      "org_slug": "FluidAttacks",
+      "title": "State of Attacks",
+      "canonical_domain": "fluidattacks.com",
+      "hub_url": "https://fluidattacks.com/reports",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Forescout-Riskiest-Devices": {
+      "org": "Forescout",
+      "org_slug": "Forescout",
+      "title": "Riskiest Devices",
+      "canonical_domain": "forescout.com",
+      "hub_url": "https://www.forescout.com/research-labs/the-riskiest-devices-of-2026/",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Forescout-Threat-Review": {
+      "org": "Forescout",
+      "org_slug": "Forescout",
+      "title": "Threat Review",
+      "canonical_domain": "forescout.com",
+      "hub_url": "https://www.forescout.com/press-releases/forescout-2025h1-threat-review-highlights-surge-in-zero-day-exploits-nation-backed-hacktivism-and-healthcare-vulnerabilities/",
+      "existing_years": [
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Fortinet-Application-Security-Report": {
+      "org": "Fortinet",
+      "org_slug": "Fortinet",
+      "title": "Application Security Report",
+      "canonical_domain": "fortinet.com",
+      "hub_url": "",
+      "existing_years": [
+        2021,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Fortinet-Cloud-Security-Report": {
+      "org": "Fortinet",
+      "org_slug": "Fortinet",
+      "title": "Cloud Security Report",
+      "canonical_domain": "fortinet.com",
+      "hub_url": "https://www.fortinet.com/blog/threat-research",
+      "existing_years": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Fortinet-Cybersecurity-Skills-Gap-Report": {
+      "org": "Fortinet",
+      "org_slug": "Fortinet",
+      "title": "Cybersecurity Skills Gap Report",
+      "canonical_domain": "fortinet.com",
+      "hub_url": "https://investor.fortinet.com/news-releases/news-release-details/fortinet-report-reveals-cybersecurity-hiring-stalls-nearly-half",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Fortinet-Web-Application-Security-Report": {
+      "org": "Fortinet",
+      "org_slug": "Fortinet",
+      "title": "Web Application Security Report",
+      "canonical_domain": "fortinet.com",
+      "hub_url": "https://www.fortinet.com/resources/reports/application-security-report",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Fortra-Pentesting-Report": {
+      "org": "Fortra",
+      "org_slug": "Fortra",
+      "title": "Pentesting Report",
+      "canonical_domain": "",
+      "hub_url": "",
+      "existing_years": [
+        2022,
+        2023,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Gen-Threat-Report": {
+      "org": "Gen Digital",
+      "org_slug": "Gen",
+      "title": "Threat Report",
+      "canonical_domain": "gendigital.com",
+      "hub_url": "https://www.gendigital.com/blog/insights/reports/threat-report-h1-2026",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Genetec-State-of-Physical-Security": {
+      "org": "Genetec",
+      "org_slug": "Genetec",
+      "title": "State of Physical Security",
+      "canonical_domain": "genetec.com",
+      "hub_url": "https://www.genetec.com/a/physical-security-report",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "GitGuardian-State-of-Secrets-Sprawl": {
+      "org": "Git Guardian",
+      "org_slug": "GitGuardian",
+      "title": "State of Secrets Sprawl",
+      "canonical_domain": "gitguardian.com",
+      "hub_url": "https://www.gitguardian.com/state-of-secrets-sprawl-report-2026",
+      "existing_years": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Google-Cloud-Threat-Horizons-Report": {
+      "org": "Google",
+      "org_slug": "Google",
+      "title": "Cloud Threat Horizons Report",
+      "canonical_domain": "withgoogle.com",
+      "hub_url": "https://inthecloud.withgoogle.com/security-threat-intel/subscribe.html",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Google-Cybersecurity-Forecast": {
+      "org": "Google",
+      "org_slug": "Google",
+      "title": "Cybersecurity Forecast",
+      "canonical_domain": "google.com",
+      "hub_url": "https://services.google.com/fh/files/misc/cybersecurity-forecast-2026-en.pdf",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Grip-SaaS-Security-Risks-Report": {
+      "org": "Grip",
+      "org_slug": "Grip",
+      "title": "SaaS Security Risks Report",
+      "canonical_domain": "grip.security",
+      "hub_url": "https://www.grip.security/saas-ai-governance-report-2026",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "GSMA-Post-Quantum-Cryptography-for-5G-Roaming": {
+      "org": "GSMA",
+      "org_slug": "GSMA",
+      "title": "Post Quantum Cryptography for 5G Roaming",
+      "canonical_domain": "gsma.com",
+      "hub_url": "https://www.gsma.com/solutions-and-impact/technologies/security/gsma_resources/pq-05-post-quantum-cryptography-for-5g-roaming-use-case/",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Guidepoint-Ransomware-Annual_Report": {
+      "org": "Guidepoint",
+      "org_slug": "Guidepoint",
+      "title": "Ransomware Annual Report",
+      "canonical_domain": "guidepointsecurity.com",
+      "hub_url": "https://www.guidepointsecurity.com/resources/grit-2026-ransomware-and-cyber-threat-report/",
+      "existing_years": [
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Gurucul-Insider-Threat-Report": {
+      "org": "Gurucul",
+      "org_slug": "Gurucul",
+      "title": "Insider Threat Report",
+      "canonical_domain": "gurucul.com",
+      "hub_url": "",
+      "existing_years": [
+        2021,
+        2023,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "HackerOne-Hacker-Powered-Security-Report": {
+      "org": "HackerOne",
+      "org_slug": "HackerOne",
+      "title": "Hacker Powered Security Report",
+      "canonical_domain": "hackerone.com",
+      "hub_url": "https://www.hackerone.com/resources/reporting/8th-hacker-powered-security-report",
+      "existing_years": [
+        2023,
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "HardenStance-Briefing-Using-Threat-Intelligence-in-Telecoms": {
+      "org": "HardenStance",
+      "org_slug": "HardenStance",
+      "title": "Briefing Using Threat Intelligence in Telecoms",
+      "canonical_domain": "hardenstance.com",
+      "hub_url": "",
+      "existing_years": [
+        2023,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "HardenStance-Telco-Strategies-for-Consumer-Security": {
+      "org": "HardenStance",
+      "org_slug": "HardenStance",
+      "title": "Telco Strategies for Consumer Security",
+      "canonical_domain": "hardenstance.com",
+      "hub_url": "https://www.hardenstance.com/events-where-hardenstance-is-speaking-or-attending/",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Health-ISAC-Annual-Threat-Report": {
+      "org": "HealthISAC",
+      "org_slug": "Health",
+      "title": "ISAC Annual Threat Report",
+      "canonical_domain": "health-isac.org",
+      "hub_url": "https://health-isac.org/annual-threat-report-health-sector-2026/",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Helpsystems-SIEM-Report": {
+      "org": "Helpsystems",
+      "org_slug": "Helpsystems",
+      "title": "SIEM Report",
+      "canonical_domain": "",
+      "hub_url": "",
+      "existing_years": [
+        2021,
+        2022
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "HiddenLayer-AI-Threat-Landscape-Report": {
+      "org": "Hidden Layer",
+      "org_slug": "HiddenLayer",
+      "title": "AI Threat Landscape Report",
+      "canonical_domain": "hiddenlayer.com",
+      "hub_url": "https://www.hiddenlayer.com/report-and-guide/threatreport2026",
+      "existing_years": [
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Hiscox-Cyber-Readiness-Report": {
+      "org": "Hiscox",
+      "org_slug": "Hiscox",
+      "title": "Cyber Readiness Report",
+      "canonical_domain": "hiscoxgroup.com",
+      "hub_url": "https://www.hiscoxgroup.com/hiscox-cyber-readiness-report-2026",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Hiya-State-of-the-Call": {
+      "org": "Hiya",
+      "org_slug": "Hiya",
+      "title": "State of the Call",
+      "canonical_domain": "hiya.com",
+      "hub_url": "https://www.hiya.com/state-of-the-call",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Hornet-Cybersecurity-Report": {
+      "org": "Hornet",
+      "org_slug": "Hornet",
+      "title": "Cybersecurity Report",
+      "canonical_domain": "hornetsecurity.com",
+      "hub_url": "https://www.hornetsecurity.com/en/cyber-security-report/",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Hoxhunt-Cyber-Threat-Intelligence-Report": {
+      "org": "Hoxhunt",
+      "org_slug": "Hoxhunt",
+      "title": "Cyber Threat Intelligence Report",
+      "canonical_domain": "hoxhunt.com",
+      "hub_url": "https://hoxhunt.com/lp/phishing-trends-report-2026",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Huntress-Threat-Report": {
+      "org": "Huntress",
+      "org_slug": "Huntress",
+      "title": "Threat Report",
+      "canonical_domain": "huntress.com",
+      "hub_url": "https://www.huntress.com/resources/2026-cyber-threat-report-phishing",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Hyperproof-IT-Risk-and-Compliance-Benchmark-Report": {
+      "org": "Hyperproof",
+      "org_slug": "Hyperproof",
+      "title": "IT Risk and Compliance Benchmark Report",
+      "canonical_domain": "",
+      "hub_url": "",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Hypr-State-of-Passwordless-Identity-Assurance": {
+      "org": "Hypr",
+      "org_slug": "Hypr",
+      "title": "State of Passwordless Identity Assurance",
+      "canonical_domain": "hypr.com",
+      "hub_url": "https://www.hypr.com/resources/report-state-of-passwordless",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "IBM-Cost-of-a-Data-Breach-Report": {
+      "org": "IBM",
+      "org_slug": "IBM",
+      "title": "Cost of a Data Breach Report",
+      "canonical_domain": "ibm.com",
+      "hub_url": "https://www.ibm.com/reports/data-breach",
+      "existing_years": [
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "IBM-X-Force-Cloud-Threat-Landscape-Report": {
+      "org": "IBM",
+      "org_slug": "IBM",
+      "title": "X Force Cloud Threat Landscape Report",
+      "canonical_domain": "ibm.com",
+      "hub_url": "",
+      "existing_years": [
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "IBM-X-Force-Threat-Intelligence-Index": {
+      "org": "IBM",
+      "org_slug": "IBM",
+      "title": "X Force Threat Intelligence Index",
+      "canonical_domain": "ibm.com",
+      "hub_url": "https://www.ibm.com/reports/threat-intelligence",
+      "existing_years": [
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "IDSA-Trends-in-Identity-Security": {
+      "org": "IDSA",
+      "org_slug": "IDSA",
+      "title": "Trends in Identity Security",
+      "canonical_domain": "idsalliance.org",
+      "hub_url": "https://www.idsalliance.org/white-paper/2025-trends-in-securing-digital-identities/",
+      "existing_years": [
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Immuta-State-of-Data-Security-Report": {
+      "org": "Immuta",
+      "org_slug": "Immuta",
+      "title": "State of Data Security Report",
+      "canonical_domain": "immuta.com",
+      "hub_url": "https://www.immuta.com/resources/2025-state-of-data-security-report/",
+      "existing_years": [
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Imperva-API-Security-Threat-Report": {
+      "org": "Imperva",
+      "org_slug": "Imperva",
+      "title": "API Security Threat Report",
+      "canonical_domain": "imperva.com",
+      "hub_url": "https://www.imperva.com/resources/resource-library/reports/2026-bad-bot-report/",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Infoblox-DNS-Threat-Landscape-Report": {
+      "org": "Infoblox",
+      "org_slug": "Infoblox",
+      "title": "DNS Threat Landscape Report",
+      "canonical_domain": "financialpost.com",
+      "hub_url": "https://financialpost.com/globe-newswire/infoblox-unveils-2025-dns-threat-landscape-report-revealing-surge-in-ai-driven-threats-and-malicious-adtech",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Interpol-Africa-Cyber-Threat-Assessment-Report": {
+      "org": "Interpol",
+      "org_slug": "Interpol",
+      "title": "Africa Cyber Threat Assessment Report",
+      "canonical_domain": "interpol.int",
+      "hub_url": "",
+      "existing_years": [
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "ISACA-State-of-Cybersecurity": {
+      "org": "ISACA",
+      "org_slug": "ISACA",
+      "title": "State of Cybersecurity",
+      "canonical_domain": "isaca.org",
+      "hub_url": "https://www.isaca.org/resources/state-of-cybersecurity",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "ISACA-State-of-Privacy": {
+      "org": "ISACA",
+      "org_slug": "ISACA",
+      "title": "State of Privacy",
+      "canonical_domain": "isaca.org",
+      "hub_url": "https://www.isaca.org/resources/reports/state-of-privacy-2025",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "ISC2-Cloud-Security-Report": {
+      "org": "ISC2",
+      "org_slug": "ISC2",
+      "title": "Cloud Security Report",
+      "canonical_domain": "isc2.org",
+      "hub_url": "",
+      "existing_years": [
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "ITRC-Annual-Data-Breach-Report": {
+      "org": "Identity Theft Resource Center",
+      "org_slug": "ITRC",
+      "title": "Annual Data Breach Report",
+      "canonical_domain": "idtheftcenter.org",
+      "hub_url": "https://www.idtheftcenter.org/wp-content/uploads/2025/07/ITRC-H1-2025-Data-Breach-Analysis.pdf",
+      "existing_years": [
+        2023,
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "K7Security-Cyber-Threat-Monitor-Report": {
+      "org": "K7 Security",
+      "org_slug": "K7Security",
+      "title": "Cyber Threat Monitor Report",
+      "canonical_domain": "k7computing.com",
+      "hub_url": "https://www.k7computing.com/us/threat-reports",
+      "existing_years": [
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Kaspersky-Incident-Response-Analyst-Report": {
+      "org": "Kaspersky",
+      "org_slug": "Kaspersky",
+      "title": "Incident Response Analyst Report",
+      "canonical_domain": "securelist.com",
+      "hub_url": "",
+      "existing_years": [
+        2023,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "KnowBe4-Cybersecurity-Culture-Report": {
+      "org": "KnowBe4",
+      "org_slug": "KnowBe4",
+      "title": "Cybersecurity Culture Report",
+      "canonical_domain": "knowbe4.com",
+      "hub_url": "",
+      "existing_years": [
+        2021,
+        2022,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Latio-AI-Security-Report": {
+      "org": "Latio",
+      "org_slug": "Latio",
+      "title": "AI Security Report",
+      "canonical_domain": "latio.com",
+      "hub_url": "https://www.latio.com/reports",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Mandiant-M-Trends": {
+      "org": "Mandiant",
+      "org_slug": "Mandiant",
+      "title": "M Trends",
+      "canonical_domain": "blog.google",
+      "hub_url": "https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/m-trends-2026-report-cybersecurity/",
+      "existing_years": [
+        2020,
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Mandiant-MTrends-Cybersecurity-Insights-Report": {
+      "org": "Mandiant",
+      "org_slug": "Mandiant",
+      "title": "MTrends Cybersecurity Insights Report",
+      "canonical_domain": "blog.google",
+      "hub_url": "",
+      "existing_years": [
+        2021,
+        2022,
+        2023
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Microsoft-Digital-Defense-Report": {
+      "org": "Microsoft",
+      "org_slug": "Microsoft",
+      "title": "Digital Defense Report",
+      "canonical_domain": "microsoft.com",
+      "hub_url": "https://www.microsoft.com/en-us/corporate-responsibility/topics/cybersecurity/reports/microsoft-digital-defense-report/",
+      "existing_years": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Mimecast-Global-Threat-Intelligence-Report-H2": {
+      "org": "Mimecast",
+      "org_slug": "Mimecast",
+      "title": "Global Threat Intelligence Report H2",
+      "canonical_domain": "mimecast.com",
+      "hub_url": "",
+      "existing_years": [
+        2023,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Mimecast-The-State-of-Human-Risk": {
+      "org": "Mimecast",
+      "org_slug": "Mimecast",
+      "title": "The State of Human Risk",
+      "canonical_domain": "mimecast.com",
+      "hub_url": "https://www.mimecast.com/blog/the-state-of-human-risk-in-2026/",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "MITRE-Threat-Informed-Defense-Report": {
+      "org": "MITRE",
+      "org_slug": "MITRE",
+      "title": "Threat Informed Defense Report",
+      "canonical_domain": "mitre.org",
+      "hub_url": "https://ctid.mitre.org/resources/2025-impact-report/",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "MixMode-State-of-AI-in-Cybersecurity-Report": {
+      "org": "Mix Mode",
+      "org_slug": "MixMode",
+      "title": "State of AI in Cybersecurity Report",
+      "canonical_domain": "mixmode.ai",
+      "hub_url": "https://www.mixmode.ai/resources/analyst-coverage",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "N2K-WiCyS-Cyber-Talent-Study": {
+      "org": "N2K",
+      "org_slug": "N2K",
+      "title": "WiCyS Cyber Talent Study",
+      "canonical_domain": "wicys.org",
+      "hub_url": "https://www.wicys.org/initiatives/the-wicys-cyber-talent-study/",
+      "existing_years": [
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "NAIC-Cybersecurity-Insurance-Report": {
+      "org": "NAIC",
+      "org_slug": "NAIC",
+      "title": "Cybersecurity Insurance Report",
+      "canonical_domain": "naic.org",
+      "hub_url": "https://content.naic.org/newsroom",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "NCCGroup-Annual-Research-Report": {
+      "org": "NCC Group",
+      "org_slug": "NCCGroup",
+      "title": "Annual Research Report",
+      "canonical_domain": "nccgroup.com",
+      "hub_url": "",
+      "existing_years": [
+        2021,
+        2023,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "NCCGroup-Cyber-Threat-Intelligence-Report": {
+      "org": "NCC Group",
+      "org_slug": "NCCGroup",
+      "title": "Cyber Threat Intelligence Report",
+      "canonical_domain": "nccgroup.com",
+      "hub_url": "https://www.nccgroup.com/resource-hub/cyber-threat-intelligence-reports/",
+      "existing_years": [
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "NCCGroup-Threat-Monitor-Report": {
+      "org": "NCC Group",
+      "org_slug": "NCCGroup",
+      "title": "Threat Monitor Report",
+      "canonical_domain": "nccgroup.com",
+      "hub_url": "",
+      "existing_years": [
+        2022,
+        2023
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "NCSC-Cyber-Threat-Report": {
+      "org": "National Cyber Security Centre",
+      "org_slug": "NCSC",
+      "title": "Cyber Threat Report",
+      "canonical_domain": "ncsc.govt.nz",
+      "hub_url": "https://www.ncsc.govt.nz/insights-and-research/cyber-threat-reports/cyber-threat-report-2026/",
+      "existing_years": [
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "NetDiligence-Cyber-Claims-Study": {
+      "org": "Net Diligence",
+      "org_slug": "NetDiligence",
+      "title": "Cyber Claims Study",
+      "canonical_domain": "netdiligence.com",
+      "hub_url": "https://netdiligence.com/cyber-claims-study-2026-report/",
+      "existing_years": [
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "NIST-ITL-Annual-Report": {
+      "org": "NIST",
+      "org_slug": "NIST",
+      "title": "ITL Annual Report",
+      "canonical_domain": "",
+      "hub_url": "",
+      "existing_years": [
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Norton-Cyber-Safety-Insights-Report": {
+      "org": "Norton",
+      "org_slug": "Norton",
+      "title": "Cyber Safety Insights Report",
+      "canonical_domain": "gendigital.com",
+      "hub_url": "https://newsroom.gendigital.com/norton-cyber-safety-report-2025",
+      "existing_years": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Nozomi-Networks-OT-IoT-Security-Report": {
+      "org": "Nozomi",
+      "org_slug": "Nozomi",
+      "title": "Networks OT IoT Security Report",
+      "canonical_domain": "nozominetworks.com",
+      "hub_url": "https://www.nozominetworks.com/ot-iot-cybersecurity-trends-insights-february-2026",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "ODNI-Annual-Threat-Assessment": {
+      "org": "Office of the Director of National Intelligence",
+      "org_slug": "ODNI",
+      "title": "Annual Threat Assessment",
+      "canonical_domain": "dni.gov",
+      "hub_url": "https://www.dni.gov/index.php/newsroom/reports-publications/reports-publications-2026/4141-2026-annual-threat-assessment",
+      "existing_years": [
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Okta-Secure-Sign-in-Trends-Report": {
+      "org": "Okta",
+      "org_slug": "Okta",
+      "title": "Secure Sign in Trends Report",
+      "canonical_domain": "okta.com",
+      "hub_url": "https://www.okta.com/reports/the-secure-sign-in-trends-report/",
+      "existing_years": [
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Omada-State-of-Identity-Governance": {
+      "org": "Omada",
+      "org_slug": "Omada",
+      "title": "State of Identity Governance",
+      "canonical_domain": "omadaidentity.com",
+      "hub_url": "https://omadaidentity.com/resources/analyst-reports/state-of-iga/",
+      "existing_years": [
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Opswat-State-of-File-Security-Report": {
+      "org": "Opswat",
+      "org_slug": "Opswat",
+      "title": "State of File Security Report",
+      "canonical_domain": "opswat.com",
+      "hub_url": "https://www.opswat.com/resources/reports/ponemon-state-of-file-security",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "OrangeCyberDefense-Security-Navigator": {
+      "org": "Orange Cyber Defense",
+      "org_slug": "OrangeCyberDefense",
+      "title": "Security Navigator",
+      "canonical_domain": "orangecyberdefense.com",
+      "hub_url": "https://www.orangecyberdefense.com/global/security-navigator",
+      "existing_years": [
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Orca-State-of-AI-Security-Report": {
+      "org": "Orca Security",
+      "org_slug": "Orca",
+      "title": "State of AI Security Report",
+      "canonical_domain": "orca.security",
+      "hub_url": "https://orca.security/resources/press-releases/2026-state-of-ai-security-report/",
+      "existing_years": [
+        2024,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "PaloAlto-Global-Incident-Response-Report": {
+      "org": "Palo Alto",
+      "org_slug": "PaloAlto",
+      "title": "Global Incident Response Report",
+      "canonical_domain": "paloaltonetworks.com",
+      "hub_url": "https://www.paloaltonetworks.com/blog/2026/02/unit-42-global-ir-report/",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "PaloAlto-State-of-Cloud-Native-Security": {
+      "org": "Palo Alto",
+      "org_slug": "PaloAlto",
+      "title": "State of Cloud Native Security",
+      "canonical_domain": "paloaltonetworks.com",
+      "hub_url": "",
+      "existing_years": [
+        2022,
+        2023,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Picus-Blue-Report": {
+      "org": "Picus",
+      "org_slug": "Picus",
+      "title": "Blue Report",
+      "canonical_domain": "picussecurity.com",
+      "hub_url": "https://www.picussecurity.com/blue-report",
+      "existing_years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Picus-Red-Report": {
+      "org": "Picus",
+      "org_slug": "Picus",
+      "title": "Red Report",
+      "canonical_domain": "picussecurity.com",
+      "hub_url": "https://www.picussecurity.com/red-report",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Proofpoint-Human-Factor": {
+      "org": "Proofpoint",
+      "org_slug": "Proofpoint",
+      "title": "Human Factor",
+      "canonical_domain": "proofpoint.com",
+      "hub_url": "",
+      "existing_years": [
+        2015,
+        2016,
+        2017,
+        2019,
+        2022
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Proofpoint-State-of-the-Phish": {
+      "org": "Proofpoint",
+      "org_slug": "Proofpoint",
+      "title": "State of the Phish",
+      "canonical_domain": "proofpoint.com",
+      "hub_url": "",
+      "existing_years": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Proofpoint-Threat-Report-Q1": {
+      "org": "Proofpoint",
+      "org_slug": "Proofpoint",
+      "title": "Threat Report Q1",
+      "canonical_domain": "proofpoint.com",
+      "hub_url": "",
+      "existing_years": [
+        2017,
+        2018
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Proofpoint-Threat-Report-Q3": {
+      "org": "Proofpoint",
+      "org_slug": "Proofpoint",
+      "title": "Threat Report Q3",
+      "canonical_domain": "proofpoint.com",
+      "hub_url": "",
+      "existing_years": [
+        2017,
+        2018
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Proofpoint-Threat-Report-Q4": {
+      "org": "Proofpoint",
+      "org_slug": "Proofpoint",
+      "title": "Threat Report Q4",
+      "canonical_domain": "proofpoint.com",
+      "hub_url": "",
+      "existing_years": [
+        2017,
+        2018
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Proofpoint-Voice-of-the-CISO-Report": {
+      "org": "Proofpoint",
+      "org_slug": "Proofpoint",
+      "title": "Voice of the CISO Report",
+      "canonical_domain": "proofpoint.com",
+      "hub_url": "https://www.proofpoint.com/us/resources/white-papers/voice-of-the-ciso-report",
+      "existing_years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Prowler-State-of-Cloud-Security-Report": {
+      "org": "Prowler",
+      "org_slug": "Prowler",
+      "title": "State of Cloud Security Report",
+      "canonical_domain": "prowler.com",
+      "hub_url": "https://prowler.com/state-of-cloud-security-2026",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "PwC-Global-Digital-Trust-Insights": {
+      "org": "PWC",
+      "org_slug": "PwC",
+      "title": "Global Digital Trust Insights",
+      "canonical_domain": "industrialcyber.co",
+      "hub_url": "",
+      "existing_years": [
+        2022,
+        2023
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "PWC-Global-Digital-Trust-Insights-Report": {
+      "org": "PWC",
+      "org_slug": "PWC",
+      "title": "Global Digital Trust Insights Report",
+      "canonical_domain": "industrialcyber.co",
+      "hub_url": "https://industrialcyber.co/reports/pwcs-2026-global-digital-trust-insights-report-flags-ot-iiot-and-talent-gaps-as-top-cybersecurity-challenges/",
+      "existing_years": [
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Rapid7-Initial-Access-Brokers-Report": {
+      "org": "Rapid7",
+      "org_slug": "Rapid7",
+      "title": "Initial Access Brokers Report",
+      "canonical_domain": "rapid7.com",
+      "hub_url": "https://www.rapid7.com/lp/initial-access-brokers-report/",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "RecordedFuture-Cyber-Threat-Analysis-Report": {
+      "org": "Recorded Future",
+      "org_slug": "RecordedFuture",
+      "title": "Cyber Threat Analysis Report",
+      "canonical_domain": "recordedfuture.com",
+      "hub_url": "",
+      "existing_years": [
+        2023,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "RecordedFuture-Malware-and-Vulnerability-Trends": {
+      "org": "Recorded Future",
+      "org_slug": "RecordedFuture",
+      "title": "Malware and Vulnerability Trends",
+      "canonical_domain": "recordedfuture.com",
+      "hub_url": "https://www.recordedfuture.com/research/h1-2025-malware-and-vulnerability-trends",
+      "existing_years": [
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "RedCanary-Threat-Detection-Report": {
+      "org": "Red Canary",
+      "org_slug": "RedCanary",
+      "title": "Threat Detection Report",
+      "canonical_domain": "redcanary.com",
+      "hub_url": "https://redcanary.com/threat-detection-report",
+      "existing_years": [
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "RedHelix-Cyber-Security-Trends-Report": {
+      "org": "RedHelix",
+      "org_slug": "RedHelix",
+      "title": "Cyber Security Trends Report",
+      "canonical_domain": "redhelix.com",
+      "hub_url": "https://www.redhelix.com/media/cyber-threats-2026-ai-identity-and-resilience-in-an-accelerated-threat-landscape/",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "ReliaQuest-Annual-Threat-Report": {
+      "org": "Relia Quest",
+      "org_slug": "ReliaQuest",
+      "title": "Annual Threat Report",
+      "canonical_domain": "reliaquest.com",
+      "hub_url": "https://www.reliaquest.com/resources/research-reports/annual-threat-report-2025/",
+      "existing_years": [
+        2023,
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "ReturnOnSecurity-The-State-of-Cybersecurity": {
+      "org": "Return On Security",
+      "org_slug": "ReturnOnSecurity",
+      "title": "The State of Cybersecurity",
+      "canonical_domain": "",
+      "hub_url": "",
+      "existing_years": [
+        2022,
+        2023,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "ReversingLabs-Software-Supply-Chain-Security-Report": {
+      "org": "Reversing Labs",
+      "org_slug": "ReversingLabs",
+      "title": "Software Supply Chain Security Report",
+      "canonical_domain": "reversinglabs.com",
+      "hub_url": "https://www.reversinglabs.com/sscs-report",
+      "existing_years": [
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "SailPoint-Horizons-of-Identity-Security": {
+      "org": "Sail Point",
+      "org_slug": "SailPoint",
+      "title": "Horizons of Identity Security",
+      "canonical_domain": "sailpoint.com",
+      "hub_url": "https://www.sailpoint.com/horizons",
+      "existing_years": [
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "SANS-Cyber-Threat-Hunting-Survey": {
+      "org": "SANS",
+      "org_slug": "SANS",
+      "title": "Cyber Threat Hunting Survey",
+      "canonical_domain": "sans.org",
+      "hub_url": "https://www.sans.org/white-papers/sans-2025-threat-hunting-survey-advancements-threat-hunting-amid-ai-cloud-challenges",
+      "existing_years": [
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "SANS-cyber-threat-intelligence-survey": {
+      "org": "SANS",
+      "org_slug": "SANS",
+      "title": "cyber threat intelligence survey",
+      "canonical_domain": "sans.org",
+      "hub_url": "",
+      "existing_years": [
+        2022,
+        2023
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "SANS-SOC-Survey": {
+      "org": "SANS",
+      "org_slug": "SANS",
+      "title": "SOC Survey",
+      "canonical_domain": "sans.org",
+      "hub_url": "https://www.sans.org/soc",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Secureworks-State-of-the-Threat-Report": {
+      "org": "Secureworks",
+      "org_slug": "Secureworks",
+      "title": "State of the Threat Report",
+      "canonical_domain": "",
+      "hub_url": "",
+      "existing_years": [
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Semperis-Ransomware-Risk-Report": {
+      "org": "Semperis",
+      "org_slug": "Semperis",
+      "title": "Ransomware Risk Report",
+      "canonical_domain": "semperis.com",
+      "hub_url": "https://www.semperis.com/ransomware-risk-report/",
+      "existing_years": [
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "SIA-Security-Megatrends": {
+      "org": "Security Industry Association",
+      "org_slug": "SIA",
+      "title": "Security Megatrends",
+      "canonical_domain": "securitysystemsnews.com",
+      "hub_url": "https://www.securitysystemsnews.com/article/sia-announces-the-2025-security-megatrends",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "SISAsappersThreat-Report": {
+      "org": "SISA Sappers",
+      "org_slug": "SISAsappersThreat",
+      "title": "Report",
+      "canonical_domain": "sisainfosec.com",
+      "hub_url": "https://www.sisainfosec.com/resources/infosec-reports/",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Snyk-State-of-Open-Source-Security": {
+      "org": "Snyk",
+      "org_slug": "Snyk",
+      "title": "State of Open Source Security",
+      "canonical_domain": "snyk.io",
+      "hub_url": "",
+      "existing_years": [
+        2023,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Sonatype-State-of-Cloud-Security": {
+      "org": "Sonatype",
+      "org_slug": "Sonatype",
+      "title": "State of Cloud Security",
+      "canonical_domain": "sonatype.com",
+      "hub_url": "",
+      "existing_years": [
+        2021,
+        2023,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Sonatype-State-of-The-Software-Supplychain": {
+      "org": "Sonatype",
+      "org_slug": "Sonatype",
+      "title": "State of The Software Supplychain",
+      "canonical_domain": "sonatype.com",
+      "hub_url": "https://www.sonatype.com/state-of-the-software-supply-chain/introduction",
+      "existing_years": [
+        2023,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "SonicWall-Cyber-Threat-Report": {
+      "org": "SonicWall",
+      "org_slug": "SonicWall",
+      "title": "Cyber Threat Report",
+      "canonical_domain": "sonicwall.com",
+      "hub_url": "https://www.sonicwall.com/threat-report/",
+      "existing_years": [
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Sophos-State-of-Ransomware": {
+      "org": "Sophos",
+      "org_slug": "Sophos",
+      "title": "State of Ransomware",
+      "canonical_domain": "sophos.com",
+      "hub_url": "",
+      "existing_years": [
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Sophos-Threat-Report": {
+      "org": "Sophos",
+      "org_slug": "Sophos",
+      "title": "Threat Report",
+      "canonical_domain": "sophos.com",
+      "hub_url": "https://www.sophos.com/en-us/blog/the-sophos-annual-threat-report-cybercrime-on-main-street-2025",
+      "existing_years": [
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Splunk-CISO-Report": {
+      "org": "Splunk",
+      "org_slug": "Splunk",
+      "title": "CISO Report",
+      "canonical_domain": "cisco.com",
+      "hub_url": "https://investor.cisco.com/news/news-details/2026/Splunk-Report-Agentic-AI-Takes-Center-Stage-in-CISOs-Path-to-Digital-Resilience/default.aspx",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Splunk-State-of-Security": {
+      "org": "Splunk",
+      "org_slug": "Splunk",
+      "title": "State of Security",
+      "canonical_domain": "splunk.com",
+      "hub_url": "https://www.splunk.com/en_us/campaigns/state-of-security.html",
+      "existing_years": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "SpyCloud-Identity-Threat-Report": {
+      "org": "Spy Cloud",
+      "org_slug": "SpyCloud",
+      "title": "Identity Threat Report",
+      "canonical_domain": "spycloud.com",
+      "hub_url": "https://spycloud.com/resource/report/identity-threat-report-2026/",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Spycloud-Ransomware-Defense-Report": {
+      "org": "Spycloud",
+      "org_slug": "Spycloud",
+      "title": "Ransomware Defense Report",
+      "canonical_domain": "spycloud.com",
+      "hub_url": "",
+      "existing_years": [
+        2022,
+        2023,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Synopsys-Open-Source-Risk-Analysis-Report": {
+      "org": "Synopsys",
+      "org_slug": "Synopsys",
+      "title": "Open Source Risk Analysis Report",
+      "canonical_domain": "",
+      "hub_url": "",
+      "existing_years": [
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Synopsys-Software-Vulnerability-Snapshot": {
+      "org": "Synopsys",
+      "org_slug": "Synopsys",
+      "title": "Software Vulnerability Snapshot",
+      "canonical_domain": "",
+      "hub_url": "",
+      "existing_years": [
+        2021,
+        2022,
+        2023
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Sysdig-Cloud-Native-Security-Report": {
+      "org": "Sysdig",
+      "org_slug": "Sysdig",
+      "title": "Cloud Native Security Report",
+      "canonical_domain": "sysdig.com",
+      "hub_url": "https://www.sysdig.com/press-releases/2026-usage-report",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Team8-CISO-Survey": {
+      "org": "Team8",
+      "org_slug": "Team8",
+      "title": "CISO Survey",
+      "canonical_domain": "team8.vc",
+      "hub_url": "https://team8.vc/rethink/enterprise/ciso-survey-2025/",
+      "existing_years": [
+        2023,
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Tenable-Threat-Landscape-Retrospective": {
+      "org": "Tenable",
+      "org_slug": "Tenable",
+      "title": "Threat Landscape Retrospective",
+      "canonical_domain": "",
+      "hub_url": "",
+      "existing_years": [
+        2021,
+        2022
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Thales-Data-Threat-Report": {
+      "org": "Thales",
+      "org_slug": "Thales",
+      "title": "Data Threat Report",
+      "canonical_domain": "thalesgroup.com",
+      "hub_url": "https://cpl.thalesgroup.com/data-threat-report",
+      "existing_years": [
+        2024,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Thinkst-Scapes-Q1": {
+      "org": "Thinkst",
+      "org_slug": "Thinkst",
+      "title": "Scapes Q1",
+      "canonical_domain": "thinkst.com",
+      "hub_url": "https://thinkst.com/thinkstscapes",
+      "existing_years": [
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Thinkst-Scapes-Q2": {
+      "org": "Thinkst",
+      "org_slug": "Thinkst",
+      "title": "Scapes Q2",
+      "canonical_domain": "thinkst.com",
+      "hub_url": "",
+      "existing_years": [
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Thinkst-Scapes-Q3": {
+      "org": "Thinkst",
+      "org_slug": "Thinkst",
+      "title": "Scapes Q3",
+      "canonical_domain": "thinkst.com",
+      "hub_url": "",
+      "existing_years": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Thinkst-Scapes-Q4": {
+      "org": "Thinkst",
+      "org_slug": "Thinkst",
+      "title": "Scapes Q4",
+      "canonical_domain": "thinkst.com",
+      "hub_url": "",
+      "existing_years": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Threatlabz-AI-Security-Report": {
+      "org": "Threatlabz",
+      "org_slug": "Threatlabz",
+      "title": "AI Security Report",
+      "canonical_domain": "",
+      "hub_url": "",
+      "existing_years": [
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Threatlabz-Ransomware-Report": {
+      "org": "Threatlabz",
+      "org_slug": "Threatlabz",
+      "title": "Ransomware Report",
+      "canonical_domain": "",
+      "hub_url": "",
+      "existing_years": [
+        2022,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Trelllix-Advanced-Threat-Research-Report": {
+      "org": "Trelllix",
+      "org_slug": "Trelllix",
+      "title": "Advanced Threat Research Report",
+      "canonical_domain": "trellix.com",
+      "hub_url": "https://www.trellix.com/platform/threat-intelligence/",
+      "existing_years": [
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "TrendMicro-Cloud-Security-Report": {
+      "org": "Trend Micro",
+      "org_slug": "TrendMicro",
+      "title": "Cloud Security Report",
+      "canonical_domain": "trendmicro.com",
+      "hub_url": "",
+      "existing_years": [
+        2023,
+        2024
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "TrendMicro-Security-Predictions": {
+      "org": "Trend Micro",
+      "org_slug": "TrendMicro",
+      "title": "Security Predictions",
+      "canonical_domain": "trendmicro.com",
+      "hub_url": "https://www.trendmicro.com/vinfo/us/security/research-and-analysis/predictions/the-ai-fication-of-cyberthreats-trend-micro-security-predictions-for-2026",
+      "existing_years": [
+        2024,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "TRM-Crypto-Crime-Report": {
+      "org": "TRM Labs",
+      "org_slug": "TRM",
+      "title": "Crypto Crime Report",
+      "canonical_domain": "trmlabs.com",
+      "hub_url": "https://www.trmlabs.com/resources/blog/2026-crypto-crime-report-key-insights-trm-identifies-record-usd-158-billion-in-illicit-crypto-flows-in-2025-reversing-a-multi-year-decline",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Truesec-Threat-Intelligence-Report": {
+      "org": "Truesec",
+      "org_slug": "Truesec",
+      "title": "Threat Intelligence Report",
+      "canonical_domain": "truesec.com",
+      "hub_url": "https://www.truesec.com/threat-intelligence-report-2026",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Upstream-Global-Automotive-Cybersecurity-Report": {
+      "org": "Upstream",
+      "org_slug": "Upstream",
+      "title": "Global Automotive Cybersecurity Report",
+      "canonical_domain": "upstream.auto",
+      "hub_url": "https://upstream.auto/reports/global-automotive-cybersecurity-report/",
+      "existing_years": [
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "USDoD-State-of-DevSecOps": {
+      "org": "United States Department of Defense",
+      "org_slug": "USDoD",
+      "title": "State of DevSecOps",
+      "canonical_domain": "cyber.mil",
+      "hub_url": "https://public.cyber.mil/devsecops/",
+      "existing_years": [
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Vanta-State-of-Trust-Report": {
+      "org": "Vanta",
+      "org_slug": "Vanta",
+      "title": "State of Trust Report",
+      "canonical_domain": "vanta.com",
+      "hub_url": "https://www.vanta.com/state-of-trust/global",
+      "existing_years": [
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Veeam-Ransomware-Trends": {
+      "org": "Veeam",
+      "org_slug": "Veeam",
+      "title": "Ransomware Trends",
+      "canonical_domain": "veeam.com",
+      "hub_url": "https://www.veeam.com/blog/ransomware-trends.html",
+      "existing_years": [
+        2023,
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Veracode-State-of-Software-Security-Report": {
+      "org": "Veracode",
+      "org_slug": "Veracode",
+      "title": "State of Software Security Report",
+      "canonical_domain": "veracode.com",
+      "hub_url": "https://www.veracode.com/resources/analyst-reports/state-of-software-security-2026/",
+      "existing_years": [
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Verizon-Data-Breach-Investigations-Report": {
+      "org": "Verizon",
+      "org_slug": "Verizon",
+      "title": "Data Breach Investigations Report",
+      "canonical_domain": "verizon.com",
+      "hub_url": "https://www.verizon.com/business/resources/reports/dbir/",
+      "existing_years": [
+        2008,
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Verizon-Mobile-Security-Index": {
+      "org": "Verizon",
+      "org_slug": "Verizon",
+      "title": "Mobile Security Index",
+      "canonical_domain": "verizon.com",
+      "hub_url": "https://www.verizon.com/business/resources/reports/mobile-security-index/",
+      "existing_years": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "VikingCloud-Cyber-Threat-Landscape": {
+      "org": "Viking Cloud",
+      "org_slug": "VikingCloud",
+      "title": "Cyber Threat Landscape",
+      "canonical_domain": "vikingcloud.com",
+      "hub_url": "https://www.vikingcloud.com/resources/the-2025-cyber-threat-landscape-report-cyber-risks-opportunities-resilience",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "VulnCheck-State-of-Exploitation": {
+      "org": "Vuln Check",
+      "org_slug": "VulnCheck",
+      "title": "State of Exploitation",
+      "canonical_domain": "vulncheck.com",
+      "hub_url": "https://www.vulncheck.com/blog/state-of-exploitation-2026",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Wallarm-API-Threat-Stats-Report": {
+      "org": "Wallarm",
+      "org_slug": "Wallarm",
+      "title": "API Threat Stats Report",
+      "canonical_domain": "siliconangle.com",
+      "hub_url": "https://siliconangle.com/2026/02/17/wallarm-warns-apis-fueling-ai-era-breaches-machine-speed/",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "WatchGuard-Threat-Report": {
+      "org": "WatchGuard",
+      "org_slug": "WatchGuard",
+      "title": "Threat Report",
+      "canonical_domain": "watchguard.com",
+      "hub_url": "https://www.watchguard.com/wgrd-resource-center/threat-report",
+      "existing_years": [
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "WEF-Global-Cybersecurity-Outlook": {
+      "org": "World Economic Forum",
+      "org_slug": "WEF",
+      "title": "Global Cybersecurity Outlook",
+      "canonical_domain": "weforum.org",
+      "hub_url": "https://www.weforum.org/publications/global-cybersecurity-outlook-2026/",
+      "existing_years": [
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "WEF-Global-Risks-Report": {
+      "org": "World Economic Forum",
+      "org_slug": "WEF",
+      "title": "Global Risks Report",
+      "canonical_domain": "weforum.org",
+      "hub_url": "https://www.weforum.org/publications/global-risks-report-2026/",
+      "existing_years": [
+        2025,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Whitehouse-Cybersecurity-Posture-of-the-United-States": {
+      "org": "Whitehouse",
+      "org_slug": "Whitehouse",
+      "title": "Cybersecurity Posture of the United States",
+      "canonical_domain": "whitehouse.gov",
+      "hub_url": "https://www.whitehouse.gov/oncd/",
+      "existing_years": [
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Wiz-State-of-AI-in-the-Cloud": {
+      "org": "Wiz",
+      "org_slug": "Wiz",
+      "title": "State of AI in the Cloud",
+      "canonical_domain": "wiz.io",
+      "hub_url": "https://www.wiz.io/state-of-ai-in-the-cloud",
+      "existing_years": [
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Zimperium-Global-Mobile-Threat-Report": {
+      "org": "Zimperium",
+      "org_slug": "Zimperium",
+      "title": "Global Mobile Threat Report",
+      "canonical_domain": "zimperium.com",
+      "hub_url": "https://zimperium.com/resources/mobile-becomes-the-chosen-attack-vector-for-enterprises-zimperium-researchers-find",
+      "existing_years": [
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    },
+    "Zscaler-VPN-Risk-Report": {
+      "org": "Zscaler",
+      "org_slug": "Zscaler",
+      "title": "VPN Risk Report",
+      "canonical_domain": "zscaler.com",
+      "hub_url": "https://www.zscaler.com/blogs/security-research/threatlabz-2025-vpn-report-why-81-organizations-plan-adopt-zero-trust-2026",
+      "existing_years": [
+        2022,
+        2023,
+        2024,
+        2026
+      ],
+      "status": "active",
+      "expected_month": null,
+      "aliases": []
+    }
+  }
+}
