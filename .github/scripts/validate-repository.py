@@ -558,6 +558,11 @@ class RepositoryValidator:
         dup_config = config.get("duplicate_detection", {})
         min_words = dup_config.get("min_words_for_comparison", 50)
         jaccard_threshold = dup_config.get("jaccard_similarity_threshold", 0.8)
+        known_false_positives = {
+            frozenset(pair)
+            for pair in dup_config.get("known_false_positives", [])
+            if isinstance(pair, list) and len(pair) == 2
+        }
         
         docs = []
         for md_rel, md_path in md_files.items():
@@ -574,6 +579,9 @@ class RepositoryValidator:
             for j in range(i+1, len(docs)):
                 md_a, set_a = docs[i]
                 md_b, set_b = docs[j]
+
+                if frozenset((md_a, md_b)) in known_false_positives:
+                    continue
                 
                 year_a = FILENAME_YEAR_RE.search(md_a)
                 year_b = FILENAME_YEAR_RE.search(md_b)

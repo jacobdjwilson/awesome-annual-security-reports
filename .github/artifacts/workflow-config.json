@@ -219,8 +219,19 @@
       "validate_toc": true,
       "verify_conversions": true,
       "duplicate_detection": {
+        "_comment": "Thresholds and known false-positive pairs for Markdown Jaccard similarity duplicate detection.",
         "min_words_for_comparison": 50,
-        "jaccard_similarity_threshold": 0.8
+        "jaccard_similarity_threshold": 0.8,
+        "known_false_positives": [
+          [
+            "2025/Sophos-State-of-Ransomware-in-Healthcare-2025.md",
+            "2025/Sophos-State-of-Ransomware-in-Manufacturing-2025.md"
+          ],
+          [
+            "2021/Mend-State-of-Open-Source-Vulnerabilities-2021.md",
+            "2021/WhiteSource-State-of-Open-Source-Vulnerabilities-2021.md"
+          ]
+        ]
       },
       "link_checker": {
         "max_concurrent_workers": 10
