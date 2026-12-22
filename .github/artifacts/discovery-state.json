@@ -1,7 +1,7 @@
 {
   "_comment": "Deterministic discovery runtime state persisted by report-discovery.yml and issue-triage.yml. Tracks seen URLs, human-rejected URLs, closed series/years, and per-series check dates to prevent repeat suggestions without an ML feedback loop.",
   "schema_version": "1.0",
-  "last_updated": "2026-12-19T16:53:29.339618Z",
+  "last_updated": "2026-12-22T18:05:47.101097Z",
   "seen_urls": {
     "cee9891e66981b0c": {
       "url": "https://ijsra.net/sites/default/files/fulltext_pdf/IJSRA-2026-1164.pdf",
@@ -213,6 +213,30 @@
       "target_year": 2026,
       "issue_number": 2014,
       "recorded_at": "2026-12-19T16:53:29.339618Z"
+    },
+    "b721d794bcf75437": {
+      "url": "https://aicd.com.au/content/dam/aicd/pdf/news-media/research/2026/a-directors-guide-to-ai-governance-check-list-26.pdf",
+      "outcome": "ai_rejected",
+      "series_stem": "AICD-Directors-Introduction-to-AI",
+      "target_year": 2026,
+      "issue_number": 0,
+      "recorded_at": "2026-12-22T17:56:32.384845Z"
+    },
+    "da8d197ca259267f": {
+      "url": "https://aicd.com.au/content/dam/aicd/pdf/news-media/research/2026/a-directors-guide-to-ai-governance-snapshot-26.pdf",
+      "outcome": "ai_rejected",
+      "series_stem": "AICD-Directors-Introduction-to-AI",
+      "target_year": 2026,
+      "issue_number": 0,
+      "recorded_at": "2026-12-22T17:56:43.327963Z"
+    },
+    "ff4a8a6d2d05f1f7": {
+      "url": "https://aicd.com.au/content/dam/aicd/pdf/news-media/research/2026/director-guide-to-ai-governance.pdf",
+      "outcome": "exact_pdf_duplicate",
+      "series_stem": "AICD-Directors-Introduction-to-AI",
+      "target_year": 2026,
+      "issue_number": 0,
+      "recorded_at": "2026-12-22T17:56:46.371196Z"
     }
   },
   "rejected_urls": {
@@ -371,6 +395,7 @@
   },
   "closed_series_years": {},
   "last_checked": {
-    "Accenture-State-of-Cybersecurity": "2026-12-19"
+    "Accenture-State-of-Cybersecurity": "2026-12-19",
+    "AICD-Directors-Introduction-to-AI": "2026-12-22"
   }
 }
