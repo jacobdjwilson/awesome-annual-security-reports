@@ -234,7 +234,26 @@
         ]
       },
       "link_checker": {
-        "max_concurrent_workers": 10
+        "_comment": "HTTP settings for external README link validation. Suppresses WAF/auth/rate-limit codes (401, 403, 429) to avoid noisy false-positive warnings, and retries transient failures once.",
+        "max_concurrent_workers": 10,
+        "request_timeout_seconds": 15,
+        "max_retry_attempts": 2,
+        "retry_delay_seconds": 1.5,
+        "suppressed_status_codes": [
+          401,
+          403,
+          429
+        ],
+        "transient_status_codes": [
+          502,
+          503,
+          504
+        ],
+        "request_headers": {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+          "Accept-Language": "en-US,en;q=0.9"
+        }
       },
       "issue_domains": {
         "Links": [

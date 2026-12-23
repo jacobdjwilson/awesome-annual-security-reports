@@ -23,6 +23,8 @@ import argparse
 import urllib.request
 import urllib.parse
 import urllib.error
+import http.cookiejar
+import time
 import concurrent.futures
 import hashlib
 from pathlib import Path
@@ -448,23 +450,45 @@ class RepositoryValidator:
             
         print(f"Checking {len(unique_links)} external links from README.md in parallel...")
         
-        def check_link(url: str):
-            try:
-                req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'})
-                with urllib.request.urlopen(req, timeout=10) as response:
-                    return (url, "ok", None)
-            except urllib.error.HTTPError as e:
-                if e.code in (401, 403):
-                    return (url, "warning", f"HTTP {e.code}: {e.reason}")
-                return (url, "error", f"HTTP {e.code}: {e.reason}")
-            except urllib.error.URLError as e:
-                return (url, "error", f"Connection error: {e.reason}")
-            except Exception as e:
-                return (url, "warning", f"Timeout or other error: {str(e)}")
-
         config = self.config.get_validation_config()
-        max_workers = config.get("link_checker", {}).get("max_concurrent_workers", 10)
-        
+        link_cfg = config.get("link_checker")
+        if not isinstance(link_cfg, dict):
+            raise KeyError("Missing 'workflow.validation.link_checker' in workflow-config.json.")
+
+        max_workers = link_cfg["max_concurrent_workers"]
+        timeout_seconds = link_cfg["request_timeout_seconds"]
+        max_attempts = link_cfg["max_retry_attempts"]
+        retry_delay_seconds = link_cfg["retry_delay_seconds"]
+        suppressed_codes = set(link_cfg["suppressed_status_codes"])
+        transient_codes = set(link_cfg["transient_status_codes"])
+        headers = link_cfg["request_headers"]
+
+        def check_link(url: str):
+            for attempt in range(max_attempts):
+                cookie_jar = http.cookiejar.CookieJar()
+                opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cookie_jar))
+                try:
+                    req = urllib.request.Request(url, headers=headers)
+                    with opener.open(req, timeout=timeout_seconds):
+                        return (url, "ok", None)
+                except urllib.error.HTTPError as e:
+                    if e.code in suppressed_codes:
+                        return (url, "ok", None)
+                    if e.code in transient_codes and attempt < max_attempts - 1:
+                        time.sleep(retry_delay_seconds)
+                        continue
+                    return (url, "error", f"HTTP {e.code}: {e.reason}")
+                except urllib.error.URLError as e:
+                    if attempt < max_attempts - 1:
+                        time.sleep(retry_delay_seconds)
+                        continue
+                    return (url, "error", f"Connection error: {e.reason}")
+                except Exception as e:
+                    if attempt < max_attempts - 1:
+                        time.sleep(retry_delay_seconds)
+                        continue
+                    return (url, "warning", f"Timeout or other error: {str(e)}")
+
         with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
             results = executor.map(check_link, unique_links)
             
