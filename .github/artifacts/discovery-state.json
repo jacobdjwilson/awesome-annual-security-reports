@@ -1,7 +1,7 @@
 {
   "_comment": "Deterministic discovery runtime state persisted by report-discovery.yml and issue-triage.yml. Tracks seen URLs, human-rejected URLs, closed series/years, and per-series check dates to prevent repeat suggestions without an ML feedback loop.",
   "schema_version": "1.0",
-  "last_updated": "2026-12-24T17:48:07.232736Z",
+  "last_updated": "2026-12-25T17:41:35.805874Z",
   "seen_urls": {
     "cee9891e66981b0c": {
       "url": "https://ijsra.net/sites/default/files/fulltext_pdf/IJSRA-2026-1164.pdf",
@@ -398,6 +398,7 @@
     "Accenture-State-of-Cybersecurity": "2026-12-19",
     "AICD-Directors-Introduction-to-AI": "2026-12-22",
     "Allianz-Commercial-Cyber-Security-Trends": "2026-12-23",
-    "Altitude-Cyber-Cybersecurity-Market-Review": "2026-12-24"
+    "Altitude-Cyber-Cybersecurity-Market-Review": "2026-12-24",
+    "CheckPoint-Cloud-Security-Report": "2026-12-25"
   }
 }
