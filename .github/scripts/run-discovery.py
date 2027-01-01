@@ -37,6 +37,7 @@ def main() -> int:
         ".github/scripts/report-discovery.py",
         "--artifacts-dir",
         ".github/artifacts",
+        "--exit-zero-on-quota",
     ]
 
     max_disc = os.environ.get("MAX_DISCOVERIES")
@@ -100,6 +101,7 @@ def main() -> int:
                 f.write(f"rejected_gates={parse('DISCOVERY_REJECTED_GATES')}\n")
                 f.write(f"rejected_ai={parse('DISCOVERY_REJECTED_AI')}\n")
                 f.write(f"exact_dups={parse('DISCOVERY_EXACT_DUPS')}\n")
+                f.write(f"quota_exhausted={parse('DISCOVERY_QUOTA_EXHAUSTED')}\n")
                 f.write(f"exit_code={exit_code}\n")
         except Exception as e:
             print(f"Warning: Failed to export discovery metrics to GITHUB_OUTPUT: {e}", file=sys.stderr)

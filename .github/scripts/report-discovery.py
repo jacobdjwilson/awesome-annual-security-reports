@@ -382,6 +382,21 @@ def parse_retry_delay_seconds(error_message: str) -> Optional[float]:
     return None
 
 
+def is_daily_quota_error(error_message: str) -> bool:
+    """Returns True when a 429 error indicates a daily quota exhaustion or zero limit."""
+    lower = error_message.lower()
+    markers = (
+        "perday",
+        "per day",
+        "per_day",
+        "daily",
+        "limit: 0",
+        "limit=0",
+        "quotavalue\": \"0\"",
+    )
+    return any(m in lower for m in markers)
+
+
 def slug_tokens(text: str) -> List[str]:
     stop = {"the", "and", "for", "with", "from", "report", "annual", "security", "cyber", "cybersecurity", "state", "of", "in"}
     tokens = [re.sub(r"[^a-z0-9]", "", w.lower()) for w in re.split(r"[\s\-_/]+", text)]
@@ -863,6 +878,7 @@ class GeminiGroundedClient:
         if genai is None or genai_types is None:
             raise RuntimeError("Missing required package 'google-genai'. Install via install-task-dependencies.py.")
         self.client = genai.Client(api_key=api_key)
+        self._exhausted_daily_models: Set[str] = set()
 
     def _build_gen_config(
         self, gen_cfg: Dict[str, Any], use_grounding: bool, include_thinking: bool = True
@@ -888,6 +904,9 @@ class GeminiGroundedClient:
         saw_quota = False
         include_thinking = True
         for model_name in self.config.models:
+            if model_name in self._exhausted_daily_models:
+                saw_quota = True
+                continue
             delay = self.config.retry_initial_delay
             for attempt in range(1, max(self.config.retry_max, self.config.quota_max) + 1):
                 try:
@@ -906,6 +925,10 @@ class GeminiGroundedClient:
                         continue
                     if "429" in err_l or "resource_exhausted" in err_l or "quota" in err_l:
                         saw_quota = True
+                        if is_daily_quota_error(err_str):
+                            self._exhausted_daily_models.add(model_name)
+                            print(f"    [Gemini] Daily quota exhausted on {model_name}; failing fast to fallback.")
+                            break
                         if attempt >= self.config.quota_max:
                             print(f"    [Gemini] Quota exhausted on {model_name}; trying fallback.")
                             break
@@ -1339,6 +1362,7 @@ def emit_telemetry(stats: Dict[str, int], tier_counts: Dict[str, int]) -> None:
     print(f"DISCOVERY_REJECTED_GATES={stats['rejected_gates']}")
     print(f"DISCOVERY_REJECTED_AI={stats['rejected_ai']}")
     print(f"DISCOVERY_EXACT_DUPS={stats['exact_dups']}")
+    print(f"DISCOVERY_QUOTA_EXHAUSTED={stats.get('quota_exhausted', 0)}")
 
 
 def main() -> int:
@@ -1347,6 +1371,7 @@ def main() -> int:
     parser.add_argument("--max-discoveries", type=int, default=None)
     parser.add_argument("--date", default=None, help="Override date for deterministic testing (YYYY-MM-DD)")
     parser.add_argument("--dry-run", action="store_true", help="Plan due tasks without calling APIs or writing state")
+    parser.add_argument("--exit-zero-on-quota", action="store_true", help="Exit 0 on quota exhaustion while preserving state and telemetry")
     args = parser.parse_args()
 
     today = date.fromisoformat(args.date) if args.date else date.today()
@@ -1424,7 +1449,6 @@ def main() -> int:
             print(f"\n[{idx}/{len(tasks_to_run)}] {source['org']} — {source['title']} ({target_year}) [{tier}]")
             stats["tasks_run"] += 1
             tier_counts[tier] += 1
-            state.mark_checked(stem, today)
 
             # Tier 1: Direct hub fetch & predictive year-swap probe
             candidate_urls = fetcher.discover_hub_candidates(source, target_year)
@@ -1543,11 +1567,15 @@ def main() -> int:
                 print(f"  Tier 2 returned {len(grounded_urls)} grounded candidate(s)")
                 evaluate_urls(grounded_urls, "grounded")
 
+            # Mark checked only after full evaluation succeeds without quota abort
+            state.mark_checked(stem, today)
             time.sleep(config.rate_limit_sleep)
 
     except QuotaExhaustedError as exc:
-        print(f"\n⚠ {exc} — stopping cleanly and saving progress.", file=sys.stderr)
-        exit_code = EXIT_QUOTA_EXHAUSTED
+        stats["quota_exhausted"] = 1
+        print("QUOTA_EXHAUSTED=true")
+        print(f"\n⚠ {exc} — stopping cleanly and saving progress (current source left unchecked).", file=sys.stderr)
+        exit_code = EXIT_SUCCESS if args.exit_zero_on_quota else EXIT_QUOTA_EXHAUSTED
     finally:
         state.save()
         emit_telemetry(stats, tier_counts)
