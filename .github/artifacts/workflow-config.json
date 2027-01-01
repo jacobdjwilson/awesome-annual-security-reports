@@ -238,7 +238,7 @@
         ]
       },
       "link_checker": {
-        "_comment": "HTTP settings for external README link validation. Suppresses WAF/auth/rate-limit codes (401, 403, 429) to avoid noisy false-positive warnings, and retries transient failures once.",
+        "_comment": "HTTP settings for external README link validation. Suppresses WAF/auth/rate-limit codes (401, 403, 429, 999) to avoid noisy false-positive warnings, and retries transient failures once.",
         "max_concurrent_workers": 10,
         "request_timeout_seconds": 15,
         "max_retry_attempts": 2,
@@ -246,7 +246,8 @@
         "suppressed_status_codes": [
           401,
           403,
-          429
+          429,
+          999
         ],
         "transient_status_codes": [
           502,
