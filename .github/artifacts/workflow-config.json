@@ -360,6 +360,10 @@
         "/EmbeddedFiles",
         "/OpenAction"
       ],
+      "hard_block_pdf_tags": [
+        "/Launch"
+      ],
+      "_hard_block_pdf_tags_comment": "Only tags in hard_block_pdf_tags immediately reject a PDF in Tier 1 triage. Benign commercial PDFs frequently contain /EmbeddedFiles or /OpenAction metadata, so those emit warnings and proceed to ClamAV, MalwareBazaar, and VirusTotal for authoritative verdicts.",
       "enable_clamav": true,
       "enable_malwarebazaar": true,
       "malwarebazaar_api_url": "https://mb-api.abuse.ch/api/v1/",

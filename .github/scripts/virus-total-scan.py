@@ -78,6 +78,7 @@ class ConfigLoader:
             "unseen_output_json",
             "enable_pdf_triage",
             "suspicious_pdf_tags",
+            "hard_block_pdf_tags",
             "enable_clamav",
             "enable_malwarebazaar",
             "malwarebazaar_api_url",
@@ -103,6 +104,7 @@ class ConfigLoader:
         self.unseen_output_json:        str       = str(vt["unseen_output_json"])
         self.enable_pdf_triage:         bool      = bool(vt["enable_pdf_triage"])
         self.suspicious_pdf_tags:       List[str] = [str(t) for t in vt["suspicious_pdf_tags"]]
+        self.hard_block_pdf_tags:       List[str] = [str(t) for t in vt["hard_block_pdf_tags"]]
         self.enable_clamav:             bool      = bool(vt["enable_clamav"])
         self.enable_malwarebazaar:      bool      = bool(vt["enable_malwarebazaar"])
         self.malwarebazaar_api_url:     str       = str(vt["malwarebazaar_api_url"])
@@ -714,13 +716,14 @@ def main() -> int:
             is_susp, tags = check_pdf_structure(file_path, cfg.suspicious_pdf_tags)
             if is_susp:
                 print(f"  ⚠️ Tier 1 Warning: Suspicious PDF syntax tags found: {', '.join(tags)}")
-                if any(t in ("/Launch", "/EmbeddedFiles") for t in tags):
-                    print(f"::error file={file_path}::High-risk PDF tag detected: {', '.join(tags)}")
+                blocked_tags = [t for t in tags if t in cfg.hard_block_pdf_tags]
+                if blocked_tags:
+                    print(f"::error file={file_path}::High-risk PDF tag detected: {', '.join(blocked_tags)}")
                     results.append({
                         "status": "failed",
                         "file": os.path.basename(file_path),
                         "verdict": "Malicious",
-                        "reason": f"High-risk PDF tags detected: {', '.join(tags)}",
+                        "reason": f"High-risk PDF tags detected: {', '.join(blocked_tags)}",
                         "sha256": fhash,
                     })
                     malicious += 1
