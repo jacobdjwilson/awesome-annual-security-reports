@@ -40,6 +40,7 @@ on:
           - '2024'
           - '2025'
           - '2026'
+          - '2027'
       organization_filter:
         description: 'Process PDFs matching organization'
         required: false

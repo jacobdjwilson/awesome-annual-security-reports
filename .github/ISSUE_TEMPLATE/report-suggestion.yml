@@ -44,7 +44,7 @@ body:
     attributes:
       label: Report Year
       description: The year this edition of the report covers (4-digit year).
-      placeholder: "e.g. 2026"
+      placeholder: "e.g. 2027"
     validations:
       required: true
 
@@ -55,7 +55,7 @@ body:
       description: |
         A direct link to the PDF file. Must be publicly accessible without login.
         The URL should end in `.pdf` or redirect to a PDF download.
-      placeholder: "https://example.com/report-2026.pdf"
+      placeholder: "https://example.com/report-2027.pdf"
     validations:
       required: true
 
