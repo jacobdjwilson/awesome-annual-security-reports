@@ -13,7 +13,7 @@ Outputs:
     Standard output logs of finding evaluation and workflow dispatch status.
 
 JSON Artifact Dependencies:
-    .github/artifacts/workflow-config.json (workflow.gating.monitored_statuses)
+    .github/artifacts/workflow-config.json (workflow.gating.monitored_statuses, workflow.gating.auto_dispatch_on_orphans)
 """
 
 import os
@@ -60,6 +60,15 @@ class OrphanDispatchConfigLoader:
             raise KeyError(f"Missing 'monitored_statuses' in 'workflow.gating' of '{self.config_path}'.")
         return [str(s).strip() for s in statuses]
 
+    @property
+    def auto_dispatch_on_orphans(self) -> bool:
+        val = self.config.get("auto_dispatch_on_orphans")
+        if val is None or not isinstance(val, bool):
+            raise KeyError(
+                f"Missing or non-boolean 'auto_dispatch_on_orphans' in 'workflow.gating' of '{self.config_path}'."
+            )
+        return val
+
 
 def main() -> int:
     findings_path = Path("validation_findings.json")
@@ -86,6 +95,13 @@ def main() -> int:
         print("⊘ No orphaned PDFs or stub conversions found — skipping auto-dispatch.")
         return 0
 
+    if not loader.auto_dispatch_on_orphans:
+        print(
+            f"⊘ Found {len(orphan_or_stubs)} orphaned or stub report(s), "
+            "but auto_dispatch_on_orphans=false — deferring to daily scheduled runs."
+        )
+        return 0
+
     print(f"Found {len(orphan_or_stubs)} orphaned or stub report(s). Checking pipeline activity...")
 
     repo = os.environ.get("GITHUB_REPOSITORY", "jacobdjwilson/awesome-annual-security-reports")
@@ -98,7 +114,7 @@ def main() -> int:
     res = subprocess.run(cmd, capture_output=True, text=True)
     if res.returncode == 0 and res.stdout.strip():
         try:
-            runs = json.load(res.stdout)
+            runs = json.loads(res.stdout)
             active_runs = [r for r in runs if r.get("status") in active_statuses]
             if active_runs:
                 print(f"⊘ Pipeline already active ({len(active_runs)} active run(s)) — skipping dispatch.")

@@ -207,6 +207,8 @@
       "delete_branch": true,
       "single_report_title_template": "Add {organization} {title} ({year})",
       "multiple_report_title_template": "Update Security Reports - {count} Report(s)",
+      "conversion_only_title_template": "Convert {count} Orphaned PDF(s)",
+      "missing_readme_title_template": "Add {count} Missing README Entry(s)",
       "max_open_automated_prs": 5,
       "_max_open_automated_prs_comment": "Hard cap on total open automated PRs across all pipelines (security-reports-pipeline + refresh-old-conversions + ingest-suggestion). When this limit is reached, new pipeline runs skip PR creation and exit cleanly. Review and merge/close existing PRs to unblock automation."
     },
@@ -218,6 +220,8 @@
       "min_markdown_chars": 200,
       "validate_toc": true,
       "verify_conversions": true,
+      "missing_readme_batch_limit": 5,
+      "_missing_readme_batch_limit_comment": "Caps automated missing-README backfill PR batches per weekly readme-audit run to protect Gemini API quota.",
       "duplicate_detection": {
         "_comment": "Thresholds and known false-positive pairs for Markdown Jaccard similarity duplicate detection.",
         "min_words_for_comparison": 50,
@@ -310,6 +314,8 @@
       "comment": "markdown_lines_for_analysis and markdown_max_chars_for_analysis both apply — the larger resulting slice is used, capped at markdown_max_chars_for_analysis. This ensures enough context is passed even when early lines are sparse (e.g. heavy TOC). errors_output_file names the structured per-report error log emitted when analysis fails."
     },
     "gating": {
+      "auto_dispatch_on_orphans": false,
+      "_auto_dispatch_on_orphans_comment": "When false, repository-validator.yml logs orphaned PDFs without immediately re-dispatching security-reports-pipeline.yml, preventing back-to-back dispatch loops and API quota exhaustion. Daily scheduled runs drain orphans safely.",
       "monitored_workflows": [
         "security-reports-pipeline.yml",
         "refresh-old-conversions.yml"

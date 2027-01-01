@@ -16,6 +16,10 @@ permissions:
 jobs:
   audit-readme:
     runs-on: ubuntu-latest
+    outputs:
+      has_missing_readme: ${{ steps.audit.outputs.has_missing_readme }}
+      missing_count: ${{ steps.audit.outputs.missing_count }}
+      cap_reached: ${{ steps.pr-cap.outputs.cap_reached }}
 
     steps:
       - name: Checkout repository
@@ -28,16 +32,121 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Load workflow configuration
+        id: load_config
+        run: python .github/scripts/load-pipeline-config.py
+
+      - name: Check automated PR cap
+        id: pr-cap
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MAX_OPEN_PRS: ${{ steps.load_config.outputs.max_open_prs }}
+          WORKFLOW_TYPE: general
+        run: python .github/scripts/check-pr-cap.py
+
+      - name: Collect PDFs already covered by open PR branches
+        id: pending-prs
+        if: steps.pr-cap.outputs.cap_reached != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python .github/scripts/collect-pending-prs.py
+
       - name: Run README Audit
         id: audit
-        run: python .github/scripts/readme-audit.py
-          
+        run: python .github/scripts/readme-audit.py --emit-conversions-json conversions.json
+
       - name: Upload Findings
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: readme-audit-findings
           path: .github/artifacts/readme_audit_findings.json
-          
+
+      - name: Upload missing README conversions list
+        if: steps.audit.outputs.has_missing_readme == 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: readme-audit-missing-conversions
+          path: conversions.json
+          retention-days: 1
+
       - name: Generate Step Summary
         if: always()
         run: python .github/scripts/generate-workflow-summary.py --workflow readme_audit
+
+  backfill-missing-readme:
+    needs: audit-readme
+    if: |
+      needs.audit-readme.outputs.has_missing_readme == 'true' &&
+      needs.audit-readme.outputs.cap_reached != 'true'
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Download missing README conversions list
+        uses: actions/download-artifact@v7
+        with:
+          name: readme-audit-missing-conversions
+
+      - name: Install analysis dependencies
+        run: python .github/scripts/install-task-dependencies.py --task analysis
+
+      - name: Analyze existing Markdown conversions missing from README
+        id: report-analysis
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python .github/scripts/report-analyzer.py conversions.json --output-json analysis.json --exit-zero-on-quota
+
+      - name: Install Google Search dependencies
+        if: steps.report-analysis.outputs.analysis_success == 'true'
+        run: python .github/scripts/install-task-dependencies.py --task google_search
+
+      - name: Update README
+        id: readme_update
+        if: steps.report-analysis.outputs.analysis_success == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python .github/scripts/readme-updater.py analysis.json --validate-toc
+
+      - name: Generate PR content
+        id: generate_pr
+        if: steps.readme_update.outputs.readme_updated == 'true'
+        run: >-
+          python .github/scripts/generate-pr-content.py
+          --scan-mode "readme_audit"
+          --title-mode "missing_readme"
+          --branch-prefix "readme-backfill-"
+          --conv-ok "${{ needs.audit-readme.outputs.missing_count }}"
+          --conv-fail "0"
+          --vt-skipped "true"
+          --readme-updated "${{ steps.readme_update.outputs.readme_updated }}"
+
+      - name: Configure Git buffers
+        if: steps.generate_pr.outputs.changes_detected == 'true'
+        run: python .github/scripts/configure-git-buffers.py
+
+      - name: Create Pull Request
+        id: create_pr
+        if: steps.generate_pr.outputs.changes_detected == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "${{ steps.generate_pr.outputs.pr_title }}"
+          title: "${{ steps.generate_pr.outputs.pr_title }}"
+          body-path: pr_body.md
+          branch: ${{ steps.generate_pr.outputs.branch_name }}
+          base: ${{ github.base_ref || github.ref_name }}
+          delete-branch: true
+          labels: ${{ steps.generate_pr.outputs.labels }}
+          add-paths: |
+            README.md

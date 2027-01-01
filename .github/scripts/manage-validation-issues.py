@@ -10,6 +10,7 @@ Required Environment Variables:
 
 Outputs:
     Standard output logs of issue search, update, close, and creation actions.
+    new_issue, updated_issue, closed_issue, unchanged_issue exported to $GITHUB_OUTPUT.
 
 JSON Artifact Dependencies:
     .github/artifacts/workflow-config.json (workflow.validation.issue_domains, workflow.validation.category_labels)
@@ -171,6 +172,11 @@ def main() -> int:
                 continue
             target_domains[dom] = cats
 
+    new_issues: List[str] = []
+    updated_issues: List[str] = []
+    closed_issues: List[str] = []
+    unchanged_issues: List[str] = []
+
     for domain, categories in target_domains.items():
         domain_findings = [f for f in all_findings if f.get("category") in categories]
         title = f"Repository Integrity Validation: {domain}"
@@ -209,31 +215,49 @@ def main() -> int:
 
         if not domain_findings:
             if existing_issue:
-                print(f"  Closing issue #{existing_issue['number']} - all issues resolved!")
-                run_gh(["issue", "comment", str(existing_issue["number"]), "--body", "✅ All issues in this domain have been resolved!"])
-                run_gh(["issue", "close", str(existing_issue["number"])])
+                issue_num = str(existing_issue["number"])
+                print(f"  Closing issue #{issue_num} - all issues resolved!")
+                run_gh(["issue", "comment", issue_num, "--body", "✅ All issues in this domain have been resolved!"])
+                run_gh(["issue", "close", issue_num])
+                closed_issues.append(issue_num)
             else:
                 print("  No findings, no issue exists. Skipping.")
             continue
 
         if existing_issue and current_fp_str == previous_fp_str:
-            print("  Fingerprints unchanged. Skipping update to prevent duplicate noise.")
+            issue_num = str(existing_issue["number"])
+            print(f"  Fingerprints unchanged on #{issue_num}. Skipping update to prevent duplicate noise.")
+            unchanged_issues.append(issue_num)
             continue
 
         markdown_body = generate_markdown(domain, domain_findings, category_labels)
 
-        if existing_issue:
-            print(f"  Closing outdated issue #{existing_issue['number']} and opening refreshed issue...")
-            run_gh(["issue", "close", str(existing_issue["number"]), "-r", "not planned"])
-
-        print("  Creating new issue...")
         temp_file = Path("temp_issue.md")
         with open(temp_file, "w", encoding="utf-8") as f:
             f.write(markdown_body)
 
-        run_gh(["issue", "create", "--title", title, "--body-file", str(temp_file), "--label", "automated-check,bug"])
+        if existing_issue:
+            issue_num = str(existing_issue["number"])
+            print(f"  Updating existing issue #{issue_num} in place...")
+            run_gh(["issue", "edit", issue_num, "--title", title, "--body-file", str(temp_file)])
+            updated_issues.append(issue_num)
+        else:
+            print("  Creating new issue...")
+            created_url = run_gh(["issue", "create", "--title", title, "--body-file", str(temp_file), "--label", "automated-check,bug"])
+            m_num = re.search(r"/issues/(\d+)", created_url)
+            if m_num:
+                new_issues.append(m_num.group(1))
+
         if temp_file.exists():
             temp_file.unlink()
+
+    gh_output = os.environ.get("GITHUB_OUTPUT")
+    if gh_output:
+        with open(gh_output, "a", encoding="utf-8") as f:
+            f.write(f"new_issue={','.join(new_issues)}\n")
+            f.write(f"updated_issue={','.join(updated_issues)}\n")
+            f.write(f"closed_issue={','.join(closed_issues)}\n")
+            f.write(f"unchanged_issue={','.join(unchanged_issues)}\n")
 
     return 0
 
