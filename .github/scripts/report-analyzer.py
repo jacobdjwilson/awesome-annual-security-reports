@@ -789,15 +789,41 @@ class AIAnalyzer:
 # ====================
 # REPORT PROCESSOR
 # ====================
+def load_current_readme_pdfs(readme_path: str = "README.md") -> Dict[str, str]:
+    """Return mapping of lowercased decoded PDF path -> year for entries already in README.md."""
+    import urllib.parse
+    path = Path(readme_path)
+    if not path.exists():
+        return {}
+    entries: Dict[str, str] = {}
+    try:
+        content = path.read_text(encoding="utf-8")
+    except Exception:
+        return {}
+    for line in content.splitlines():
+        s = line.strip()
+        if not s.startswith("- ["):
+            continue
+        m = re.search(r"\]\(([^)]+\.pdf)\)\s+\((\d{4})\)", s)
+        if m:
+            decoded_pdf = urllib.parse.unquote(m.group(1)).replace("\\", "/").lower()
+            entries[decoded_pdf] = m.group(2)
+    return entries
+
+
 def process_reports(
     conversions_json: str,
     output_json: str,
     errors_json: str,
     config: ConfigLoader,
     exit_zero_on_quota: bool = False,
+    readme_path: str = "README.md",
+    skip_existing_readme: bool = True,
 ) -> int:
     """
     Load conversions.json, run AI analysis on each report, write analysis.json.
+    Skips redundant Gemini API calls for conversions already listed in README.md
+    for the same year.
     Also writes analysis_errors.json with structured per-report failure details
     so the workflow step summary can display actionable diagnostic information.
     """
@@ -822,6 +848,38 @@ def process_reports(
         print("No successful conversions to analyze")
         return 0
 
+    existing_readme_entries = load_current_readme_pdfs(readme_path) if skip_existing_readme else {}
+    to_analyze: List[Dict[str, Any]] = []
+    skipped_current = 0
+    for conv in successful:
+        pdf_key = str(conv.get("pdf_path", "")).replace("\\", "/").lower()
+        year_str = str(conv.get("year", ""))
+        if existing_readme_entries and pdf_key in existing_readme_entries and existing_readme_entries[pdf_key] == year_str:
+            print(f"  ⊘ Skipping AI analysis for {Path(conv.get('pdf_path', '')).name} — already current in README.md (year={year_str})")
+            skipped_current += 1
+        else:
+            to_analyze.append(conv)
+
+    if skipped_current:
+        print(f"✓ Skipped {skipped_current} conversion(s) already current in README.md (saved Gemini API calls)\n")
+
+    if not to_analyze:
+        print("⊘ All successful conversions are already current in README.md — writing empty analysis.json")
+        with open(output_json, "w", encoding="utf-8") as f:
+            json.dump([], f, indent=2)
+        with open(errors_json, "w", encoding="utf-8") as f:
+            json.dump([], f, indent=2)
+        gh_output = os.environ.get("GITHUB_OUTPUT")
+        if gh_output:
+            with open(gh_output, "a", encoding="utf-8") as f:
+                f.write("analysis_count=0\n")
+                f.write("error_count=0\n")
+                f.write("analysis_success=true\n")
+                f.write("quota_exhausted=false\n")
+                f.write(f"errors_file={errors_json}\n")
+        return 0
+
+    successful = to_analyze
     print(f"✓ {len(successful)} successful conversion(s) to analyze")
     print(f"✓ Content window: first {config.markdown_lines_for_analysis} lines "
           f"/ {config.markdown_max_chars} chars (whichever is larger)\n")
@@ -1021,6 +1079,8 @@ def main():
     parser.add_argument("conversions_json",  help="Path to conversions.json")
     parser.add_argument("--output-json",     default="analysis.json")
     parser.add_argument("--artifacts-dir",   default=".github/artifacts")
+    parser.add_argument("--readme-path",     default="README.md")
+    parser.add_argument("--include-existing-readme", action="store_true", help="Analyze even if PDF is already listed in README.md for the same year")
     parser.add_argument("--exit-zero-on-quota", action="store_true", help="Exit 0 when quota is exhausted to prevent workflow step failure while signaling retry")
     args = parser.parse_args()
 
@@ -1046,6 +1106,8 @@ def main():
             config.errors_output_file,
             config,
             exit_zero_on_quota=args.exit_zero_on_quota,
+            readme_path=args.readme_path,
+            skip_existing_readme=not args.include_existing_readme,
         )
     except Exception as e:
         print(f"\nFATAL ERROR: {e}")

@@ -102,6 +102,7 @@ jobs:
           echo "script_ok=true" >> $GITHUB_OUTPUT
 
       - name: Manage GitHub issues
+        id: issue_mgmt
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python .github/scripts/manage-validation-issues.py
@@ -118,9 +119,9 @@ jobs:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           GITHUB_REPO: ${{ github.repository }}
           GITHUB_RUN_ID: ${{ github.run_id }}
-          HAS_FINDINGS: ${{ steps.findings.outputs.has_findings }}
-          ERROR_COUNT: ${{ steps.findings.outputs.error_count }}
-          WARNING_COUNT: ${{ steps.findings.outputs.warning_count }}
+          HAS_FINDINGS: ${{ steps.validator.outputs.has_findings }}
+          ERROR_COUNT: ${{ steps.validator.outputs.error_count }}
+          WARNING_COUNT: ${{ steps.validator.outputs.warning_count }}
           NEW_ISSUE: ${{ steps.issue_mgmt.outputs.new_issue }}
           CLOSED_ISSUE: ${{ steps.issue_mgmt.outputs.closed_issue }}
           UNCHANGED_ISSUE: ${{ steps.issue_mgmt.outputs.unchanged_issue }}

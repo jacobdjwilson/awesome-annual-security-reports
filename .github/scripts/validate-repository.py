@@ -762,6 +762,13 @@ def main():
         else:
             print("\n✅ No issues found — repository integrity confirmed")
 
+        gh_output = os.environ.get("GITHUB_OUTPUT")
+        if gh_output:
+            with open(gh_output, "a", encoding="utf-8") as f:
+                f.write(f"has_findings={'true' if has_findings else 'false'}\n")
+                f.write(f"error_count={errors}\n")
+                f.write(f"warning_count={warnings}\n")
+
         # Always exit 0 when the script itself ran without errors.
         # Validation findings are handled by the workflow through the JSON output;
         # they are not script failures.

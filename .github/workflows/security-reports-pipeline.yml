@@ -362,7 +362,13 @@ jobs:
     if: |
       needs.discover-and-scan.outputs.has_files == 'true' &&
       needs.virus-total-scan.outputs.scan_passed == 'true' &&
-      needs.analyze-reports.outputs.analysis_success == 'true'
+      (
+        needs.analyze-reports.outputs.analysis_success == 'true' ||
+        (
+          needs.convert-pdf-to-markdown.outputs.successful_count != '' &&
+          needs.convert-pdf-to-markdown.outputs.successful_count != '0'
+        )
+      )
     outputs:
       readme_updated: ${{ steps.readme_update.outputs.readme_updated }}
       pr_number: ${{ steps.create_pr.outputs.pull-request-number }}
@@ -377,6 +383,7 @@ jobs:
           python-version: '3.12'
 
       - name: Download analysis
+        if: needs.analyze-reports.outputs.analysis_success == 'true'
         uses: actions/download-artifact@v7
         with:
           name: analysis-results
@@ -393,31 +400,33 @@ jobs:
           path: "Markdown Conversions/"
 
       - name: Install dependencies
+        if: needs.analyze-reports.outputs.analysis_success == 'true'
         run: python .github/scripts/install-task-dependencies.py --task google_search
 
       - name: Update README
         id: readme_update
+        if: needs.analyze-reports.outputs.analysis_success == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python .github/scripts/readme-updater.py analysis.json
 
       - name: Generate PR content
         id: generate_pr
-        if: steps.readme_update.outputs.readme_updated == 'true'
         run: >-
           python .github/scripts/generate-pr-content.py
           --scan-mode "${{ needs.discover-and-scan.outputs.scan_mode }}"
           --conv-ok "${{ needs.convert-pdf-to-markdown.outputs.successful_count }}"
           --conv-fail "${{ needs.convert-pdf-to-markdown.outputs.failed_count }}"
           --vt-skipped "${{ needs.virus-total-scan.outputs.scan_skipped }}"
+          --readme-updated "${{ steps.readme_update.outputs.readme_updated || 'false' }}"
 
       - name: Configure Git buffers
-        if: steps.readme_update.outputs.readme_updated == 'true'
+        if: steps.generate_pr.outputs.changes_detected == 'true'
         run: python .github/scripts/configure-git-buffers.py
 
       - name: Create Pull Request
         id: create_pr
-        if: steps.readme_update.outputs.readme_updated == 'true'
+        if: steps.generate_pr.outputs.changes_detected == 'true'
         uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
