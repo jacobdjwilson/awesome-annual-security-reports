@@ -1,9 +1,9 @@
 {
   "models": {
-    "primary": "gemini-4-argon",
-    "secondary": "gemini-4-hydrogen",
-    "tertiary": "gemini-3.8-flash",
-    "comment": "Last updated November 25 2026"
+    "primary": "gemini-4-hydrogen",
+    "secondary": "gemini-3.8-flash",
+    "tertiary": "gemini-3.5-flash-lite",
+    "comment": "Last updated January 1 2027 — promoted gemini-4-hydrogen after gemini-4-argon returned 404 (no longer available to new users)"
   },
   "model_hierarchy": [
     "gemini-3.1-flash-lite-preview",
@@ -17,15 +17,15 @@
   "_model_hierarchy_comment": "Ascending order of model capability and generation tier. Retains historical conversion models for stale detection, candidate prioritization, and model upgrade invariance.",
   "task_models": {
     "conversion": {
-      "primary": "gemini-4-argon",
-      "secondary": "gemini-4-hydrogen",
-      "tertiary": "gemini-3.8-flash",
-      "comment": "Frontier reasoning model for complex PDF layout parsing, multi-column tables, and long-context Markdown reformatting"
+      "primary": "gemini-4-hydrogen",
+      "secondary": "gemini-3.8-flash",
+      "tertiary": "gemini-3.5-flash-lite",
+      "comment": "Primary Gemini 4 model for complex PDF layout parsing, multi-column tables, and long-context Markdown reformatting"
     },
     "summarization": {
       "primary": "gemini-4-hydrogen",
-      "secondary": "gemini-4-argon",
-      "tertiary": "gemini-3.8-flash",
+      "secondary": "gemini-3.8-flash",
+      "tertiary": "gemini-3.5-flash-lite",
       "comment": "Fast, cost-effective Gemini 4 model for numerical finding extraction, concise synthesis, and validation constraints"
     },
     "categorization": {

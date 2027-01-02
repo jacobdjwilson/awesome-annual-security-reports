@@ -925,6 +925,8 @@ class GeminiGroundedClient:
                         continue
                     if "429" in err_l or "resource_exhausted" in err_l or "quota" in err_l:
                         saw_quota = True
+                        err_preview = " ".join(err_str.split())[:240]
+                        print(f"    [Gemini] 429 detail on {model_name}: {err_preview}")
                         if is_daily_quota_error(err_str):
                             self._exhausted_daily_models.add(model_name)
                             print(f"    [Gemini] Daily quota exhausted on {model_name}; failing fast to fallback.")

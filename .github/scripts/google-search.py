@@ -302,7 +302,8 @@ class GoogleSearchClient:
                         include_thinking = False
                         continue
                     if "429" in err_l or "quota" in err_l or "resource_exhausted" in err_l:
-                        print(f"  ! Grounded search quota hit on {model_name}; trying fallback.")
+                        err_preview = " ".join(str(exc).split())[:240]
+                        print(f"  ! Grounded search quota hit on {model_name} ({err_preview}); trying fallback.")
                         break
                     if attempt < self.config.max_retries:
                         time.sleep(delay)
